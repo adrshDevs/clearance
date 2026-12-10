@@ -158,7 +158,67 @@ const CARTWHEEL = {
   ],
 };
 
+// A real project, not a sample: IntelliBuy (github.com/adrshDevs/IntelliBuy), for testing Clearance end to
+// end with its own repo, CI, and people. Seeded only when named: `scripts/seed-site.mjs intellibuy`.
+const INTELLIBUY = {
+  id: "intellibuy",
+  project: { key: "IBUY", name: "IntelliBuy", description: "Visual product reviewer: React (Vite) frontend, FastAPI backend, Google Gemini analysis. github.com/adrshDevs/IntelliBuy" },
+  space: { key: "IBUY", name: "IntelliBuy", description: "Release decisions for IntelliBuy." },
+  components: ["web-app", "api", "gemini-analysis", "price-history"],
+  versions: [
+    {
+      name: "1.2 Price alerts",
+      releaseDate: "2026-12-18",
+      description: "Price-drop alerts on saved products, a 12-month price chart, and the Gemini 2.5 prompt migration.",
+    },
+    {
+      name: "1.1.1 Upload fix",
+      releaseDate: "2026-12-12",
+      description: "HEIC photos from iPhones fail to upload. Touches web-app only.",
+    },
+  ],
+  issues: [
+    { summary: "Price-drop alerts on saved products", version: "1.2 Price alerts", status: "indeterminate", priority: "High", assignee: ME, components: ["price-history", "api"] },
+    { summary: "12-month price history chart", version: "1.2 Price alerts", status: "done", priority: "Medium", assignee: ME, components: ["web-app", "price-history"] },
+    { summary: "Migrate the analysis prompt to Gemini 2.5", version: "1.2 Price alerts", status: "indeterminate", priority: "Highest", assignee: ME, components: ["gemini-analysis"] },
+    { summary: "Email digest for price alerts", version: "1.2 Price alerts", status: "todo", priority: "Medium", assignee: ME, components: ["api"] },
+    { summary: "Rate-limit the /analyze endpoint per user", version: "1.2 Price alerts", status: "todo", priority: "High", assignee: null, components: ["api"], labels: ["security-review"] },
+    { summary: "Review-authenticity score uses the new schema", version: "1.2 Price alerts", status: "done", priority: "Medium", assignee: ME, components: ["gemini-analysis"] },
+    { summary: "Accept HEIC photos on upload", version: "1.1.1 Upload fix", status: "done", priority: "High", assignee: ME, components: ["web-app"] },
+    { summary: "Show a clear error when an upload is too large", version: "1.1.1 Upload fix", status: "done", priority: "Medium", assignee: ME, components: ["web-app"] },
+    { summary: "Gemini API returns 429 under load and analyses fail", type: "Incident", status: "indeterminate", priority: "Highest", assignee: ME, components: ["gemini-analysis"], labels: ["sev-1"] },
+    { summary: "Retailer price scrape returned stale prices", type: "Incident", status: "done", priority: "High", assignee: ME, components: ["price-history"], labels: ["sev-2"] },
+  ],
+  links: [{ blocked: "Email digest for price alerts", by: "Price-drop alerts on saved products" }],
+  pages: [
+    {
+      title: "API change freeze during the Gemini quota review, 15–19 Dec 2026",
+      label: "freeze",
+      freeze: {
+        intro: "Google is reviewing our Gemini quota. Until it is raised, no changes to the API or the Gemini analysis go to production.",
+        params: {
+          kind: "freeze",
+          start: "2026-12-15",
+          end: "2026-12-19",
+          components: "api, gemini-analysis",
+          versions: "",
+          owner: ME,
+          status: "accepted",
+          note: "Only fixes for the open 429 incident ship, and only with a written waiver from the freeze owner.",
+        },
+        outro: "The web-app can ship as normal. Ask the freeze owner on the release desk for anything else.",
+      },
+    },
+    {
+      title: "Price history uses cached retailer data",
+      label: "decision",
+      body: "<p>Accepted. The 12-month price chart in 1.2 Price alerts reads cached retailer prices refreshed every 6 hours, not live scrapes. It touches price-history only.</p><p>Owner: Adarsh Kumar.</p>",
+    },
+  ],
+};
+
 const COMPANIES = [NORTHWIND, CARTWHEEL];
+const ALL = [...COMPANIES, INTELLIBUY];
 
 const base = `https://${site.replace(/^https?:\/\//, "").replace(/\/$/, "")}`;
 const auth = `Basic ${Buffer.from(`${email}:${token}`).toString("base64")}`;
@@ -512,9 +572,9 @@ async function seed(company, me, critical) {
 }
 
 const wanted = process.argv.slice(2).map((item) => item.toLowerCase());
-const chosen = wanted.length === 0 ? COMPANIES : COMPANIES.filter((company) => wanted.includes(company.id) || wanted.includes(company.project.key.toLowerCase()));
+const chosen = wanted.length === 0 ? COMPANIES : ALL.filter((company) => wanted.includes(company.id) || wanted.includes(company.project.key.toLowerCase()));
 if (chosen.length === 0) {
-  console.error(`Choose from: ${COMPANIES.map((company) => company.id).join(", ")}.`);
+  console.error(`Choose from: ${ALL.map((company) => company.id).join(", ")}.`);
   process.exit(1);
 }
 
