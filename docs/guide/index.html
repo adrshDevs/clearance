@@ -1,0 +1,2039 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clearance: the complete guide</title>
+<style>
+  @page { size: A4; margin: 16mm 17mm 18mm 17mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    color: #1c1915;
+    font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 10.2pt;
+    line-height: 1.52;
+  }
+  h1, h2, h3, h4, .serif { font-family: "Iowan Old Style", Charter, Georgia, serif; font-weight: 600; color: #1c1915; }
+  h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6pt; letter-spacing: -0.01em; }
+  h2 { font-size: 15pt; margin: 20pt 0 6pt; break-after: avoid; }
+  h3 { font-size: 11.6pt; margin: 14pt 0 4pt; break-after: avoid; }
+  h4 { font-size: 10.4pt; margin: 10pt 0 2pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin: 0 0 3pt; }
+  li > ul, li > ol { margin-top: 3pt; }
+  a { color: #1c3d5a; text-decoration: none; }
+  strong { font-weight: 600; }
+  code, kbd, pre, .mono { font-family: Menlo, "SF Mono", Consolas, monospace; }
+  code { font-size: 8.6pt; background: #efe9dc; padding: 0.5pt 3pt; border-radius: 2pt; }
+  pre.code {
+    font-size: 8.1pt; line-height: 1.45; background: #f6f2e9; border: 1px solid #e2d9c8; border-left: 3px solid #1c3d5a;
+    padding: 7pt 9pt; margin: 4pt 0 10pt; white-space: pre-wrap; break-inside: avoid; border-radius: 2pt;
+  }
+  pre.tree { font-size: 7.9pt; line-height: 1.42; background: #f6f2e9; border: 1px solid #e2d9c8; padding: 8pt 10pt; white-space: pre; break-inside: avoid; }
+  .muted { color: #5b554c; }
+  .small { font-size: 8.8pt; }
+  .lead { font-size: 11.4pt; line-height: 1.55; color: #2b2823; }
+
+  section.part { break-before: page; }
+  .part-label { font-size: 8.6pt; letter-spacing: 0.18em; text-transform: uppercase; color: #1c3d5a; font-weight: 600; margin-bottom: 4pt; }
+  .part-intro { border-top: 2px solid #1c1915; padding-top: 8pt; margin-bottom: 12pt; }
+  .keep { break-inside: avoid; }
+
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 11pt; font-size: 8.8pt; line-height: 1.42; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { text-align: left; font-weight: 600; background: #ebe4d6; border-bottom: 1px solid #c9bfae; padding: 4pt 6pt; vertical-align: bottom; }
+  td { border-bottom: 1px solid #e2d9c8; padding: 3.6pt 6pt; vertical-align: top; }
+  td code, th code { font-size: 7.9pt; }
+  table.compact td, table.compact th { padding: 2.6pt 5pt; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  td.nowrap { white-space: nowrap; }
+  table.status td.yes { color: #1f5c45; font-weight: 600; }
+  table.status td.no { color: #8b8478; }
+  table.status td.not { color: #8a5a12; }
+  table.timeline td:first-child { white-space: nowrap; }
+
+  .box { border: 1px solid #d4cbbd; border-left: 4px solid #1c3d5a; background: #fbf8f1; padding: 7pt 10pt; margin: 6pt 0 11pt; break-inside: avoid; border-radius: 2pt; }
+  .box > :last-child { margin-bottom: 0; }
+  .box.warn { border-left-color: #8a5a12; background: #fdf7ea; }
+  .box.risk { border-left-color: #9f2d2d; background: #fcf1ef; }
+  .box.ok { border-left-color: #1f5c45; background: #f1f7f3; }
+  .box-title { font-weight: 600; margin-bottom: 2pt; }
+
+  figure { margin: 6pt 0 12pt; break-inside: avoid; }
+  figure .diagram { display: flex; justify-content: center; }
+  figure .diagram svg { max-width: 100%; height: auto; }
+  figure.tall .diagram svg { max-height: 205mm; }
+  figure.mid .diagram svg { max-height: 150mm; }
+  figure.short .diagram svg { max-height: 95mm; }
+  figcaption { font-size: 8.4pt; color: #5b554c; margin-top: 4pt; text-align: center; }
+  pre.mermaid { font-size: 0; color: transparent; margin: 0; }
+  img.shot { width: 100%; border: 1px solid #d4cbbd; border-radius: 3pt; display: block; }
+
+  .stamp { display: inline-block; border: 2.2px solid currentColor; padding: 2pt 9pt; font-family: "Iowan Old Style", Georgia, serif; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; transform: rotate(-4deg); border-radius: 3pt; }
+  .v-nogo { color: #9f2d2d; } .v-hold { color: #8a5a12; } .v-clear { color: #1f5c45; }
+  .fx { display: inline-block; font-size: 7.6pt; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.5pt 4.5pt; border-radius: 2pt; white-space: nowrap; }
+  .fx-nogo { background: #f3dcd8; color: #7d2020; } .fx-hold { background: #f4e6c8; color: #6e470c; }
+  .fx-watch { background: #e4e8ee; color: #27415c; } .fx-support { background: #dcece3; color: #1f5c45; }
+  .tag { display: inline-block; font-size: 7.6pt; font-weight: 600; padding: 0.5pt 4.5pt; border-radius: 2pt; background: #e7e0d2; white-space: nowrap; }
+  .tag.done { background: #dcece3; color: #1f5c45; } .tag.todo { background: #f4e6c8; color: #6e470c; } .tag.gap { background: #f3dcd8; color: #7d2020; }
+
+  .cover { height: 262mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .brand { font-size: 9pt; letter-spacing: 0.22em; text-transform: uppercase; color: #1c3d5a; font-weight: 600; }
+  .cover h1 { font-size: 46pt; margin: 10pt 0 4pt; }
+  .cover .sub { font-size: 15pt; font-family: "Iowan Old Style", Georgia, serif; color: #2b2823; margin-bottom: 14pt; }
+  .cover .tagline { font-size: 12pt; color: #4a453e; border-left: 3px solid #1c3d5a; padding-left: 10pt; }
+  .cover .stamps { display: flex; gap: 18pt; margin: 34pt 0 0 4pt; font-size: 17pt; }
+  .cover .minute { border-top: 2px solid #1c1915; padding-top: 8pt; }
+  .cover .minute-title { font-size: 8.6pt; letter-spacing: 0.18em; text-transform: uppercase; color: #1c3d5a; font-weight: 600; margin-bottom: 7pt; }
+  .cover .minute-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt 16pt; font-size: 9.3pt; line-height: 1.45; color: #2b2823; }
+  .cover .minute-grid b { display: block; font-family: "Iowan Old Style", Georgia, serif; font-size: 11pt; color: #1c1915; margin-bottom: 1pt; }
+  .cover .facts { width: 100%; font-size: 9pt; }
+  .cover .facts td { border-bottom: 1px solid #e2d9c8; padding: 3pt 6pt 3pt 0; }
+  .cover .facts td:first-child { width: 33%; color: #5b554c; }
+
+  .toc { columns: 2; column-gap: 22pt; font-size: 9.4pt; }
+  .toc .item { break-inside: avoid; margin-bottom: 7pt; }
+  .toc .item b { font-family: "Iowan Old Style", Georgia, serif; font-size: 10.6pt; }
+  .toc .item span { display: block; color: #5b554c; font-size: 8.5pt; line-height: 1.4; }
+  .arch { border: 1px solid #d4cbbd; background: #fdfbf6; padding: 8pt; border-radius: 3pt; font-size: 8.6pt; line-height: 1.35; }
+  .arch-group { border: 1.2px solid #c9bfae; border-radius: 3pt; padding: 6pt; background: #f7f3ea; flex: 1; }
+  .arch-group.site { background: #efe9dc; border-color: #1c3d5a; }
+  .arch-group.app { background: #fbf8f1; border: 1.6px solid #1c3d5a; flex: 3; }
+  .arch-title { font-size: 7.4pt; letter-spacing: 0.1em; text-transform: uppercase; color: #1c3d5a; font-weight: 600; margin-bottom: 5pt; }
+  .arch-row { display: flex; gap: 6pt; align-items: stretch; }
+  .arch-row + .arch-row { margin-top: 6pt; }
+  .arch-box { flex: 1; background: #ffffff; border: 1px solid #b9ad99; border-radius: 3pt; padding: 5pt 6pt; font-weight: 600; }
+  .arch-box span { display: block; font-weight: 400; color: #4a453e; font-size: 7.7pt; margin-top: 2pt; }
+  .arch-box.strong { border: 1.6px solid #1c3d5a; background: #eef2f6; }
+  .arch-box.store { background: #f4f0e6; }
+  .arch-box.side { flex: 0 0 24%; }
+  .arch-box.ext { border-style: dashed; border-color: #8a7f6c; }
+  .arch-row.outside { margin-top: 8pt; }
+  .arch-mini { align-self: center; color: #4a453e; font-size: 12pt; }
+  .arch-arrow { text-align: center; color: #1c3d5a; font-size: 7.8pt; margin: 5pt 0; font-weight: 600; }
+  .steps { border: 1px solid #d4cbbd; background: #fdfbf6; border-radius: 3pt; padding: 6pt 8pt; margin-bottom: 8pt; font-size: 9pt; }
+  .step { display: flex; gap: 8pt; align-items: baseline; padding: 3pt 0; border-bottom: 1px dashed #e2d9c8; }
+  .step:last-child { border-bottom: 0; }
+  .step > b { flex: 0 0 15pt; height: 15pt; border-radius: 50%; background: #1c3d5a; color: #fff; font-size: 8pt; display: inline-flex; align-items: center; justify-content: center; }
+  .lanes { border: 1px solid #d4cbbd; background: #fdfbf6; border-radius: 3pt; padding: 7pt; font-size: 8.4pt; line-height: 1.35; }
+  .lane { display: grid; grid-template-columns: 1fr 16pt 1fr 16pt 1fr; align-items: stretch; margin-bottom: 6pt; }
+  .lane > div { background: #fff; border: 1px solid #b9ad99; border-radius: 3pt; padding: 4pt 6pt; }
+  .lane > div b { display: block; }
+  .lane > i { align-self: center; text-align: center; font-style: normal; color: #4a453e; font-size: 11pt; }
+  .lane-head { display: grid; grid-template-columns: 1fr 16pt 1fr 16pt 1fr; font-size: 7.4pt; letter-spacing: 0.1em; text-transform: uppercase; color: #1c3d5a; font-weight: 600; margin-bottom: 4pt; }
+  .lane-foot { background: #eef2f6; border: 1.4px solid #1c3d5a; border-radius: 3pt; padding: 5pt 7pt; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .card { border: 1px solid #d4cbbd; background: #fbf8f1; padding: 7pt 9pt; border-radius: 2pt; break-inside: avoid; }
+  .card h4 { margin-top: 0; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+  figure.stack img.shot { width: 80%; margin: 0 auto 8pt; }
+  .pipe { border: 1px solid #d4cbbd; background: #fdfbf6; border-radius: 3pt; padding: 8pt; font-size: 8.4pt; line-height: 1.3; }
+  .pipe-label { font-size: 7.4pt; letter-spacing: 0.1em; text-transform: uppercase; color: #1c3d5a; font-weight: 600; margin: 0 0 4pt; }
+  .pipe-row { display: flex; align-items: stretch; margin-bottom: 9pt; }
+  .pipe-row:last-child { margin-bottom: 0; }
+  .pipe-row > span { flex: 1 1 0; background: #fff; border: 1.3px solid #1f5c45; border-radius: 3pt; padding: 4pt 5pt; text-align: center; }
+  .pipe-row > span small { display: block; color: #5b554c; font-size: 7.4pt; margin-top: 1pt; }
+  .pipe-row > i { flex: 0 0 13pt; align-self: center; text-align: center; font-style: normal; color: #4a453e; }
+  .pipe-row > span.half { border-color: #8a5a12; background: #fdf7ea; }
+  .pipe-row > span.wait { border: 1.3px dashed #8b8478; color: #5b554c; }
+</style>
+</head>
+<body>
+
+<!-- ===================================================================== COVER -->
+<section class="cover">
+  <div>
+    <div class="brand">Atlassian Codegeist 2026 · Apps for Software Teams</div>
+    <h1>Clearance</h1>
+    <div class="sub">The complete guide: how it works, from first principles to development&nbsp;5.0.0</div>
+    <div class="tagline">Your pipeline checks the code. Clearance checks the company.</div>
+    <div class="stamps"><span class="stamp v-nogo">No-go</span><span class="stamp v-hold">Hold</span><span class="stamp v-clear">Clear</span></div>
+  </div>
+  <div class="minute">
+    <div class="minute-title">The project in one minute</div>
+    <div class="minute-grid">
+      <div><b>What it is</b>A Forge app for Jira and Confluence that stamps each release, a Jira fix version, Clear, Hold, or No-go before it ships.</div>
+      <div><b>What it reads</b>Work items, incidents, Confluence decisions and freezes, sign-offs, and the goals, pull requests, and deployments in Teamwork Graph, with the permissions of the person asking.</div>
+      <div><b>How it decides</b>A deterministic engine: fixed rules give points, and the points give a score and a verdict. Waivers are signed with a reason and lapse if things get worse.</div>
+      <div><b>Where it answers</b>A release desk, a work-item panel, a releases page, a Confluence banner, JQL, Rovo, and a deploy gate that CI asks before it deploys.</div>
+      <div><b>Where it runs</b>Only on Atlassian: Forge functions, Forge storage, and the Jira, Confluence, and Teamwork Graph APIs. No other servers.</div>
+      <div><b>Where it stands</b>Built and tested. Next come the live checks, one fix (the 20-item graph cap), production, and the submission (Part 17).</div>
+    </div>
+  </div>
+  <div>
+    <p class="muted small" style="max-width: 128mm">
+      This guide explains the whole project from scratch: the problem it solves, the words it uses, every piece of technology,
+      how people and pipelines are authenticated, each flow step by step, where data lives, how it is built and shipped, how it
+      got here, and what is still left to do. Read Parts 1 to 3 first. The rest works as reference.
+    </p>
+    <table class="facts">
+      <tr><td>State described</td><td>3 December 2026 (first edition 27 November)</td></tr>
+      <tr><td>Development environment</td><td>Version 5.0.0, installed in Jira and Confluence on adarsh05.atlassian.net</td></tr>
+      <tr><td>Production environment</td><td>Version 3.1.0 (5.0.0 not deployed yet, by choice)</td></tr>
+      <tr><td>Tests</td><td>147 passing. Typechecks and <code>forge lint</code> clean, ESLint clean for Clearance's own code (Part 17.2)</td></tr>
+      <tr><td>Forge app id</td><td><code>be14f1f1-3070-4a3e-a6ea-c06144f68b79</code></td></tr>
+      <tr><td>Submission deadline</td><td>22 Dec 2026, 12:00 pm Pacific (23 Dec, 1:30 am IST)</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===================================================================== CONTENTS -->
+<section class="part">
+  <div class="part-label">Contents</div>
+  <h1>What is in this guide</h1>
+  <p class="muted">Each part starts on a new page. Page numbers are in the footer.</p>
+  <div class="toc">
+    <div class="item"><b>1. The problem, from first principles</b><span>What a release is, what CI cannot see, the idea, and the design rules.</span></div>
+    <div class="item"><b>2. Vocabulary</b><span>Delivery, Atlassian, and Clearance words, defined once.</span></div>
+    <div class="item"><b>3. The big picture</b><span>The system on one page, one engine with many front doors, environments and installs.</span></div>
+    <div class="item"><b>4. The technology stack</b><span>Every platform, library, API, and tool, with its version and its job.</span></div>
+    <div class="item"><b>5. The repository, file by file</b><span>The folder tree and what each file is for.</span></div>
+    <div class="item"><b>6. The data model</b><span>What goes into a verdict, what comes out, and what is stored.</span></div>
+    <div class="item"><b>7. The scoring engine</b><span>The rules, the arithmetic, waivers, dissent, lapses, and the path to Clear.</span></div>
+    <div class="item"><b>8. Authentication, identity, and permissions</b><span>Who every request runs as, scopes, tokens, and the permission checks.</span></div>
+    <div class="item"><b>9. Every flow, step by step</b><span>The desk, waivers, the gate, release, the hourly check, the banner, JQL, after release, Rovo, audit.</span></div>
+    <div class="item"><b>10. Where data lives</b><span>Forge storage keys, secrets, and what Clearance keeps in Jira and Confluence.</span></div>
+    <div class="item"><b>11. The Forge manifest</b><span>All modules, functions, and scopes, and why each exists.</span></div>
+    <div class="item"><b>12. The deploy gate in CI/CD</b><span>The request, the answers, the GitHub Action, and the other CI systems.</span></div>
+    <div class="item"><b>13. The website</b><span>The landing page, the sample desk, the docs, and how it shares the engine.</span></div>
+    <div class="item"><b>14. How we build, test, and ship</b><span>Local checks, the test suite, deploys, installs, the seed script, and the local harness.</span></div>
+    <div class="item"><b>15. How it was built</b><span>The timeline, from the first prototype to 5.0.0, and the decisions along the way.</span></div>
+    <div class="item"><b>16. Where things stand</b><span>What is built, tested, deployed, and verified on the live site.</span></div>
+    <div class="item"><b>17. Do we need further development?</b><span>An honest gap analysis, priorities, risks, and a plan to the deadline.</span></div>
+    <div class="item"><b>Appendices</b><span>A. Commands. B. Atlassian APIs used. C. Limits and numbers.</span></div>
+  </div>
+</section>
+
+<!-- ===================================================================== PART 1 -->
+<section class="part">
+  <div class="part-label">Part 1</div>
+  <h1>The problem, from first principles</h1>
+  <div class="part-intro lead">
+    Before any code: what decision Clearance helps with, why existing tools miss it, and the handful of rules the whole design follows.
+  </div>
+
+  <h2>1.1 What a release is</h2>
+  <p>
+    Software teams do not ship every change the moment it is written. They group work into a <strong>release</strong>: a named batch
+    such as “2.4 Filing week” or “4.0 Black Friday” that goes to customers together. In Jira a release is called a
+    <strong>fix version</strong>. Each piece of work (a <strong>work item</strong>, also called an issue or ticket, such as
+    <code>PAY-214</code>) is assigned to the fix version it ships in. A fix version has a release date, and someone eventually clicks
+    <strong>Release</strong> in Jira to mark it shipped.
+  </p>
+
+  <h2>1.2 What CI proves, and what it cannot see</h2>
+  <p>
+    Before shipping, almost every team runs <strong>CI</strong> (continuous integration): a pipeline that builds the code and runs its
+    tests. A green pipeline proves something narrow and valuable: <em>the code compiles and the tests pass</em>. It says nothing about
+    the company around the code. A pipeline cannot know that:
+  </p>
+  <ul>
+    <li>the VP of Engineering declared a <strong>change freeze</strong> on the storefront for Black Friday week, on a Confluence page;</li>
+    <li>search has an <strong>open sev-1 incident</strong> right now, tracked in Jira;</li>
+    <li>a <strong>Blocker</strong> work item in the release is still open, or a Critical one is still in review;</li>
+    <li>nobody on <strong>on-call</strong> or <strong>security</strong> has agreed to carry the release;</li>
+    <li>part of the work no longer serves a <strong>goal</strong> the company dropped, or a deployment of it already failed.</li>
+  </ul>
+  <p>
+    All of these facts already exist, written down in Jira and Confluence. They are just not in front of the person tagging the release,
+    and they are not in front of the pipeline. Even an AI model that reads the code diff cannot see them, because they are not in the code.
+  </p>
+
+  <h2>1.3 The question Clearance answers</h2>
+  <div class="box">
+    <div class="box-title">“Is the company ready for this release, and if not, why not and who can change that?”</div>
+    <p>Clearance reads the evidence around one Jira fix version and stamps it with one of three verdicts:</p>
+    <p style="margin:6pt 0 2pt">
+      <span class="stamp v-clear" style="font-size:9pt">Clear</span>&nbsp; ship it. &nbsp;&nbsp;
+      <span class="stamp v-hold" style="font-size:9pt">Hold</span>&nbsp; not yet: something must be fixed or consciously overridden. &nbsp;&nbsp;
+      <span class="stamp v-nogo" style="font-size:9pt">No-go</span>&nbsp; stop: someone with authority said not to ship this.
+    </p>
+  </div>
+  <p>
+    Every verdict is explained. Each risk becomes a <strong>signal</strong> with a severity, the source it came from, the person it names,
+    and a next step. Anyone can override a signal, but only with a <strong>waiver</strong> signed by their Atlassian account and a written
+    reason. The pipeline can ask the same question through the <strong>deploy gate</strong>, so a build that is green but not cleared
+    fails its deploy step and prints who is blocking it.
+  </p>
+
+  <h2>1.4 The example that explains everything</h2>
+  <div class="box warn">
+    <p>
+      <strong>Cartwheel Commerce, release 4.0 Black Friday.</strong> CI is green: <code>storefront-release</code> build 7712 passed on
+      main. But the release has an open Blocker (<code>CART-141</code>), an open sev-1 incident on search (<code>CART-150</code>), and an
+      accepted peak-season freeze from 23 to 30 November that covers its release date. Clearance stamps it
+      <span class="stamp v-nogo" style="font-size:8pt">No-go</span> at 8 out of 100, names Sam Whitfield and Lena Ortiz as the people who
+      can clear it, and shows that with eight steps done it would be Clear at 97. The deploy gate answers <code>423 Locked</code>, so
+      the deploy step fails even though every test passed.
+    </p>
+  </div>
+
+  <h2>1.5 The design rules</h2>
+  <p>Every later decision in the project follows from these eight rules. When something looks odd in the code, one of them is usually the reason.</p>
+  <table>
+    <thead><tr><th style="width:31%">Rule</th><th>What it means in practice</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. One deterministic engine</strong></td><td>All scoring is plain TypeScript with no network access, in <code>forge/src/engine</code>. The Jira app, the Confluence block and banner, the deploy gate, Rovo, MCP, and the website all call the same <code>assess()</code> function, so the same facts always give the same verdict everywhere.</td></tr>
+      <tr><td><strong>2. Read as the person looking</strong></td><td>Jira and Confluence are read with the viewer's own permissions, so Clearance never shows anyone more than they could already see. Where nobody is present (CI, schedules), it reads as a named admin who chose to set that up.</td></tr>
+      <tr><td><strong>3. Honest about missing data</strong></td><td>Every brief lists where its data came from and what was missing. A read that hit a limit keeps the release on Hold, so a partial look can never come back Clear.</td></tr>
+      <tr><td><strong>4. Overrides are accountable</strong></td><td>A waiver is signed by an Atlassian account, needs a reason of at least 20 characters, leaves a dissent when the wrong person signs, and lapses when the risk gets worse.</td></tr>
+      <tr><td><strong>5. A model explains but never decides</strong></td><td>The Rovo agent and MCP tools explain the brief. Filing a verdict refuses unless the confirmed verdict matches what the engine computed.</td></tr>
+      <tr><td><strong>6. Tell the person who can fix it</strong></td><td>Blocked builds and worsening releases mention the owners on Jira, at most once a day per blocker, so nobody is spammed.</td></tr>
+      <tr><td><strong>7. Live where the release lives</strong></td><td>It is a Forge app inside Jira and Confluence: no separate server, login, or database to run, and nothing for customers to host.</td></tr>
+      <tr><td><strong>8. A green pipeline is a fact, not a verdict</strong></td><td>CI status is shown, and a failed deployment counts against a release, but green never adds points.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.6 The project in one paragraph</h2>
+  <p>
+    Clearance is a Forge app for Jira and Confluence, plus a public Next.js website. The Forge app reads a fix version's work items,
+    Confluence decisions and freezes, incidents, sign-offs, and Teamwork Graph links, turns them into signals, and scores them into a
+    verdict. People see it on a release desk in every project, in a panel on every work item, on a cross-project releases page, in a
+    dashboard gadget, and on Confluence freeze pages. They waive, ask, sign off, and file in their own names. CI asks the deploy gate
+    before it ships, and each check also shows as a build in Jira. When a version is released, Clearance records the verdict it shipped
+    with and watches the following week for incidents. Rovo and MCP can explain it. The website runs the same engine on two sample
+    companies so anyone can try it without installing anything.
+  </p>
+</section>
+
+<!-- ===================================================================== PART 2 -->
+<section class="part">
+  <div class="part-label">Part 2</div>
+  <h1>Vocabulary</h1>
+  <div class="part-intro lead">Three groups of words: software delivery, Atlassian, and Clearance's own. Later parts use them without explaining again.</div>
+
+  <h2>2.1 Software delivery</h2>
+  <table class="compact">
+    <thead><tr><th style="width:24%">Word</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Release, version, fix version</td><td>A named batch of changes shipped together, such as “2.4 Filing week”. Jira calls it a fix version.</td></tr>
+      <tr><td>Work item, issue, ticket</td><td>One unit of work in Jira, such as <code>PAY-214</code> “Retry failed UPI captures”. The key is the project key plus a number.</td></tr>
+      <tr><td>Project key</td><td>The short code of a Jira project, such as <code>PAY</code> or <code>CART</code>.</td></tr>
+      <tr><td>Component</td><td>The part of the system a work item touches, such as <code>payment-gateway</code> or <code>checkout</code>. Clearance uses components to decide whether a freeze, an incident, or a past miss applies to a release.</td></tr>
+      <tr><td>Status category</td><td>Jira's three buckets for every status: To do, In progress (Jira calls it “indeterminate”), and Done.</td></tr>
+      <tr><td>Priority</td><td>Blocker, Critical, High, Medium, Low. Jira's “Highest” maps to Blocker.</td></tr>
+      <tr><td>CI, pipeline, build</td><td>The automated system that builds and tests code. Green means passed, red means failed.</td></tr>
+      <tr><td>Deployment</td><td>Pushing a build to servers. It can succeed, fail, or be rolled back.</td></tr>
+      <tr><td>Pull request (PR)</td><td>A proposed code change waiting for review. “Changes requested” means a reviewer asked for fixes first.</td></tr>
+      <tr><td>Incident, severity</td><td>Something broken in production. Sev-1 is the worst, sev-2 is serious, sev-3 is minor.</td></tr>
+      <tr><td>Freeze</td><td>A window when nobody may ship changes to some area, such as payments during tax-filing week.</td></tr>
+      <tr><td>Sign-off</td><td>A required acknowledgement from a role, such as Security or On-call, before shipping.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.2 Atlassian and Forge</h2>
+  <table class="compact">
+    <thead><tr><th style="width:24%">Word</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Atlassian Cloud site</td><td>A company's hosted Jira and Confluence, such as <code>adarsh05.atlassian.net</code>. Each site has a cloud id.</td></tr>
+      <tr><td>Jira, Confluence</td><td>Jira tracks work (projects, work items, versions). Confluence is the wiki where decision and freeze pages live.</td></tr>
+      <tr><td>Forge</td><td>Atlassian's platform for apps that run inside Jira and Confluence. Atlassian hosts the code, so there is no server to run.</td></tr>
+      <tr><td>Manifest</td><td><code>forge/manifest.yml</code>: the file that declares what the app contains, where it appears, and what it may access.</td></tr>
+      <tr><td>Module</td><td>One entry in the manifest, such as “a page in every Jira project” or “a trigger on version released”.</td></tr>
+      <tr><td>Function, resolver</td><td>Backend code Forge runs on demand. A resolver is a set of named functions the app's screens call with <code>invoke()</code>.</td></tr>
+      <tr><td>UI Kit</td><td>Atlassian's React components for Forge screens (<code>@forge/react</code>). They render natively inside Jira and Confluence.</td></tr>
+      <tr><td>Scope</td><td>A permission the app asks for, such as <code>read:jira-work</code>. An admin approves the scopes when installing or upgrading.</td></tr>
+      <tr><td>Environment</td><td>A separate copy of the app: <strong>development</strong> for building and testing, <strong>production</strong> for customers. Each has its own versions and storage.</td></tr>
+      <tr><td>Installation</td><td>One environment of the app installed in one product on one site. Clearance has four on adarsh05: development and production, each in Jira and in Confluence.</td></tr>
+      <tr><td>Forge storage (KVS)</td><td>The key-value store Atlassian gives each installation, with a separate encrypted area for secrets.</td></tr>
+      <tr><td>Web trigger</td><td>A public HTTPS address that runs a Forge function. Clearance's deploy gate is one.</td></tr>
+      <tr><td>Trigger, scheduled trigger</td><td>A function Forge runs when a product event happens (such as a version being released), or on a timer (hourly).</td></tr>
+      <tr><td>Rovo, agent, skill, action</td><td>Atlassian's AI assistant. An agent is a persona with a prompt. A skill is a written playbook. An action is a real function the agent can call.</td></tr>
+      <tr><td>MCP</td><td>Model Context Protocol: an open standard that lets outside AI tools call an app's actions.</td></tr>
+      <tr><td>Teamwork Graph</td><td>Atlassian's graph of how things connect: which work item serves which goal, links to which pull request and deployment. Queried with GraphQL.</td></tr>
+      <tr><td>JQL, CQL</td><td>Jira Query Language and Confluence Query Language, such as <code>project = PAY AND fixVersion = 10001</code>.</td></tr>
+      <tr><td>ADF, storage format</td><td>ADF is the JSON Jira uses for rich text such as comments. Storage format is the XHTML Confluence stores page bodies in.</td></tr>
+      <tr><td>ARI</td><td>Atlassian Resource Identifier: a global id string, such as <code>ari:cloud:jira:&lt;cloud id&gt;:issue/10012</code>.</td></tr>
+      <tr><td>Project property, content property</td><td>Small JSON values an app can attach to a Jira project or a Confluence page. Clearance uses them to pass data between its Jira and Confluence installs.</td></tr>
+      <tr><td>Precomputation</td><td>Jira's stored answer for a JQL function call. The app updates it, and searches read it instantly.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.3 Clearance's own words</h2>
+  <table class="compact">
+    <thead><tr><th style="width:24%">Word</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Snapshot</td><td>Everything Clearance knows about one release at one moment: work items, decisions, incidents, goals, pull requests, sign-offs, past misses, and CI.</td></tr>
+      <tr><td>Signal</td><td>One finding, such as “Accepted freeze covers this release”, with an effect, points, an owner, a source, and a next step.</td></tr>
+      <tr><td>Effect</td><td>How serious a signal is: <span class="fx fx-nogo">No-go</span> <span class="fx fx-hold">Hold</span> <span class="fx fx-watch">Watch</span> (a minor concern) or <span class="fx fx-support">In your favor</span> (costs nothing).</td></tr>
+      <tr><td>Score, verdict</td><td>The score starts at 100 and each open signal subtracts its points. The verdict is No-go, Hold, or Clear (Part 7).</td></tr>
+      <tr><td>Brief</td><td>The full report for a release: verdict, score, headline, open signals, waived and lapsed signals, counts, and next actions.</td></tr>
+      <tr><td>Waiver, dissent, lapse</td><td>A waiver is a signed override with a reason. A dissent is the extra watch signal left when someone other than the named owner waives. A waiver lapses when its signal gets worse.</td></tr>
+      <tr><td>Waiver request</td><td>“Ask the owner”: instead of waiving someone else's signal, you ask them, and they approve or decline in their own name.</td></tr>
+      <tr><td>Path to Clear</td><td>The list of no-go and hold signals (and a few watches) that must be done for the release to reach Clear, grouped by person, with the projected score.</td></tr>
+      <tr><td>Filed verdict, decision record</td><td>The recorded call for a release, with a note. It can also write a Confluence decision record page.</td></tr>
+      <tr><td>Verdict at release, shipped record</td><td>What the version's verdict was at the moment someone clicked Release in Jira, who did it, what was still open, and which components it touched.</td></tr>
+      <tr><td>Deploy gate, CI token</td><td>The web trigger CI calls before deploying, and the secret token a pipeline sends to it. Tokens are named and can be limited to projects.</td></tr>
+      <tr><td>Freeze block, freeze banner</td><td>The “Clearance freeze” Confluence macro with structured fields, and the banner on every page labelled freeze.</td></tr>
+      <tr><td>Blocking set</td><td>The Jira ids of the work items named on a release's open no-go and hold signals. <code>clearanceBlocking()</code> returns them.</td></tr>
+      <tr><td>Published verdict</td><td>The copy of a release's verdict the Jira side writes to a project property, so the Confluence side can show it.</td></tr>
+      <tr><td>After-release incident</td><td>An incident opened in the 7 days after a release on a component it touched. It goes on that release's record and becomes a past miss.</td></tr>
+      <tr><td>Past miss</td><td>An earlier incident on the same components as this release, within about 18 months. It is a watch signal.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================================== PART 3 -->
+<section class="part">
+  <div class="part-label">Part 3</div>
+  <h1>The big picture</h1>
+  <div class="part-intro lead">
+    The whole system on one page, the single engine behind every screen, and the four installations that exist today.
+  </div>
+
+  <h2>3.1 The system on one page</h2>
+  <figure>
+    <div class="arch">
+      <div class="arch-group">
+        <div class="arch-title">People, signed in to Atlassian as themselves</div>
+        <div class="arch-row">
+          <div class="arch-box">Release manager<span>Opens the desk, reads the path to Clear, files the verdict.</span></div>
+          <div class="arch-box">Owners<span>Freeze owners, incident commanders, sign-off people. Waive, approve, decline, sign.</span></div>
+          <div class="arch-box">Jira admin<span>Installs the app, creates CI tokens, sets project settings, writes audits.</span></div>
+        </div>
+      </div>
+      <div class="arch-arrow">▼ use Clearance's screens inside Jira and Confluence</div>
+      <div class="arch-group site">
+        <div class="arch-title">Atlassian Cloud site · for example adarsh05.atlassian.net</div>
+        <div class="arch-row">
+          <div class="arch-group app">
+            <div class="arch-title">Clearance · a Forge app, hosted and run by Atlassian</div>
+            <div class="arch-row">
+              <div class="arch-box">Screens<span>UI Kit: release desk, work item panel, releases page, gadget, settings, freeze block, banner.</span></div>
+              <div class="arch-mini">→</div>
+              <div class="arch-box">Functions<span>Resolver, deploy gate, product triggers, hourly schedule, Rovo actions, JQL function.</span></div>
+              <div class="arch-mini">→</div>
+              <div class="arch-box strong">Engine<span>assess, pathToClear, gate, notify. Pure TypeScript with no network access.</span></div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-box store">Forge storage and secrets<span>Release records, waivers, sign-offs, settings, watches, CI token hashes.</span></div>
+            </div>
+          </div>
+          <div class="arch-box side">Rovo and MCP<span>The Clearance agent, three skills, and five actions, callable from Rovo chat and outside AI tools.</span></div>
+        </div>
+        <div class="arch-arrow">▼ reads as the viewer, or as a named admin when nobody is present · writes comments, builds, and properties as the app</div>
+        <div class="arch-row">
+          <div class="arch-box product">Jira<span>Projects, versions, work items, incidents, comments, builds, project properties.</span></div>
+          <div class="arch-box product">Confluence<span>Decision and freeze pages, labels, content properties, record and audit pages.</span></div>
+          <div class="arch-box product">Teamwork Graph<span>Goals, linked pull requests, and linked deployments of each work item.</span></div>
+        </div>
+      </div>
+      <div class="arch-row outside">
+        <div class="arch-box ext">▲ CI pipeline<span>GitHub Actions, GitLab, Bitbucket, Jenkins, or any shell. Calls the deploy gate over HTTPS with a CI token before it deploys.</span></div>
+        <div class="arch-box ext">Public website, Next.js<span>Landing page, sample desk, docs. Runs the same engine on sample data and never connects to any site.</span></div>
+      </div>
+    </div>
+    <figcaption>Figure 1. Everything runs inside the customer's Atlassian site. The only traffic from outside is CI calling the deploy gate. The website never talks to a site.</figcaption>
+  </figure>
+  <p>Read the figure in three layers:</p>
+  <ol>
+    <li><strong>The Atlassian site</strong> holds all the facts: Jira work and incidents, Confluence decisions and freezes, and the Teamwork Graph links between work, goals, pull requests, and deployments.</li>
+    <li><strong>The Clearance app</strong> runs on Forge, inside the site. Its screens are UI Kit components drawn by Jira and Confluence. Its functions read the facts, run the engine, and keep their own records in Forge storage. Atlassian hosts and runs all of it.</li>
+    <li><strong>The outside world</strong> is only two things: CI pipelines, which call the deploy gate over HTTPS with a token, and the public website, which runs the same engine code on built-in sample data and never connects to any Atlassian site.</li>
+  </ol>
+
+  <h2>3.2 One engine, many front doors</h2>
+  <p>
+    The most important structural fact about Clearance: there is exactly one place that decides a verdict. Every surface loads the
+    same facts the same way, then calls the same engine. A surface only changes <em>who the read runs as</em> and <em>how the answer is shown</em>.
+  </p>
+  <figure class="mid">
+<pre class="mermaid" data-name="front doors">
+flowchart TB
+  subgraph DOORS["Front doors"]
+    direction LR
+    F1["Release desk&lt;br/&gt;project page"]
+    F2["Work item&lt;br/&gt;panel"]
+    F3["Releases page&lt;br/&gt;and gadget"]
+    F4["Freeze block&lt;br/&gt;and banner"]
+    F5["Deploy gate&lt;br/&gt;called by CI"]
+    F6["Rovo agent,&lt;br/&gt;skills, MCP"]
+    F7["Release trigger,&lt;br/&gt;hourly check"]
+  end
+  LOAD["service.load&lt;br/&gt;settings, live snapshot, stored waivers and sign-offs"]
+  ASSESS["engine.assess&lt;br/&gt;signals, waivers, lapses, dissent, score, verdict"]
+  OUT["pathToClear, gateReport, blockOwners,&lt;br/&gt;whatGotWorse, blockingSet, publishedRelease"]
+  SAMPLE["Website and in-Jira sample mode&lt;br/&gt;fixtures instead of live reads"]
+  F1 & F2 & F3 & F4 & F5 & F6 & F7 --> LOAD
+  LOAD --> ASSESS
+  SAMPLE --> ASSESS
+  ASSESS --> OUT
+</pre>
+    <figcaption>Figure 2. Seven ways in, one way to decide. The website and the sample mode skip the live read and feed the engine fixed sample snapshots.</figcaption>
+  </figure>
+
+  <h2>3.3 Environments and installations</h2>
+  <p>
+    A Forge app has <strong>environments</strong>, and each environment is <strong>installed</strong> per product per site.
+    Clearance has two environments installed in two products on one site, so four installations. Each installation has its own
+    Forge storage: what the development desk records is invisible to production, and what the Jira install stores is invisible to the
+    Confluence install. That last point shapes Part 9.7.
+  </p>
+  <table>
+    <thead><tr><th>Environment</th><th>Version</th><th>Installed in</th><th>Purpose and notes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Development</strong><br><span class="small muted mono">353a8ff3-…-6f03ae34ec6a</span></td><td>5.0.0</td><td>Jira and Confluence on adarsh05</td><td>Where every change is deployed first. Jira labels its screens “(DEVELOPMENT)”. All work since 3.1.0 is here.</td></tr>
+      <tr><td><strong>Production</strong><br><span class="small muted mono">06516fb4-…-b2275a513e9e</span></td><td>3.1.0</td><td>Jira and Confluence on adarsh05</td><td>What a customer would get. Deliberately not updated yet. Deploying 5.0.0 here is one command when you decide to.</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn">
+    <p><strong>Side effect of having both on one site:</strong> both installations react to the same Jira events. When a version is released against a Hold or No-go verdict, the release gets two comments, one from each environment. A real customer only installs production, so this only affects our test site.</p>
+  </div>
+
+  <h2>3.4 The sample companies</h2>
+  <p>Two fictional companies exercise every rule. They exist in the engine fixtures (for the website and tests) and as real Jira projects and Confluence spaces seeded into adarsh05 by <code>scripts/seed-site.mjs</code>.</p>
+  <table>
+    <thead><tr><th>Company</th><th>Project</th><th>Releases and verdicts</th><th>The story</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Northwind Payments</strong></td><td><code>PAY</code></td><td>2.4 Filing week <span class="fx fx-nogo">No-go 31</span><br>2.3.1 Ledger patch <span class="fx fx-support">Clear 100</span><br>2.5 Checkout refresh <span class="fx fx-hold">Hold 79</span></td><td>A payments company shipping a retry change into its own tax-filing-week freeze while a sev-2 is open.</td></tr>
+      <tr><td><strong>Cartwheel Commerce</strong></td><td><code>CART</code></td><td>4.0 Black Friday <span class="fx fx-nogo">No-go 8</span><br>3.9.2 Search hotfix <span class="fx fx-nogo">No-go 49</span><br>4.1 Holiday gift cards <span class="fx fx-hold">Hold 79</span></td><td>An online store shipping its Black Friday release into its own peak-season freeze.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">On the live site, Cartwheel 4.0 read No-go 14 rather than 8 when last checked (19 Nov), because live data differs slightly from the fixtures (for example, no pull requests are linked in Jira). Live scores also move with time, as late-scope holds age out and dates come closer.</p>
+</section>
+
+<!-- ===================================================================== PART 4 -->
+<section class="part">
+  <div class="part-label">Part 4</div>
+  <h1>The technology stack</h1>
+  <div class="part-intro lead">
+    Every technology the project uses, grouped by layer, with the version and the job it does. There are two codebases that share
+    one engine: the Forge app in <code>forge/</code> and the website in the repository root.
+  </div>
+
+  <h2>4.1 Platform and runtime</h2>
+  <table>
+    <thead><tr><th style="width:27%">Technology</th><th style="width:17%">Version</th><th>Job in Clearance</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Atlassian Forge</strong></td><td>platform</td><td>Hosts and runs the app inside Jira and Confluence: functions, screens, storage, triggers, web trigger, and the install and consent flow. There is no server of our own.</td></tr>
+      <tr><td>Forge runtime</td><td><code>nodejs24.x</code>, arm64, 256 MB</td><td>The Node.js version Forge runs our functions on. The hourly check has a 300 second timeout. Others use the default.</td></tr>
+      <tr><td>Forge CLI</td><td>14.2.0 (16.0.0 available)</td><td><code>forge deploy</code>, <code>install</code>, <code>lint</code>, <code>logs</code>, <code>webtrigger</code>, <code>environments</code>. Installed globally with npm.</td></tr>
+      <tr><td>Node.js (local)</td><td>22.19</td><td>Runs the tests, the website, the seed script, and the CLI on your Mac.</td></tr>
+      <tr><td><strong>TypeScript</strong></td><td>5</td><td>Every line of the app, engine, and website. Strict mode. Forge compiles it on deploy.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4.2 Forge packages</h2>
+  <table>
+    <thead><tr><th style="width:27%">Package</th><th style="width:17%">Version</th><th>Job</th></tr></thead>
+    <tbody>
+      <tr><td><code>@forge/api</code></td><td>^6.2.0</td><td>Calls Jira, Confluence, and the Teamwork Graph. <code>asUser()</code>, <code>asUser(accountId)</code>, and <code>asApp()</code> pick whose identity a request uses. The <code>route</code> tag escapes URL parts so user input cannot change the path.</td></tr>
+      <tr><td><code>@forge/resolver</code></td><td>^1.6.7</td><td>Declares the named backend functions the screens call, and passes them the caller's context (account id, cloud id, where they are).</td></tr>
+      <tr><td><code>@forge/bridge</code></td><td>^5.3.0</td><td>Used by the screens: <code>invoke()</code> calls a resolver, <code>view.getContext()</code> says which project or page is open, <code>router</code> opens Jira links.</td></tr>
+      <tr><td><code>@forge/react</code> (UI Kit)</td><td>^11.6.0</td><td>Atlassian's React components (Button, DynamicTable, Lozenge, Modal, Form, User, and so on) that Jira draws natively, in its own design system.</td></tr>
+      <tr><td><code>react</code></td><td>^18.3.1</td><td>The React version UI Kit requires inside the Forge app.</td></tr>
+      <tr><td><code>@forge/kvs</code></td><td>^2.1.2</td><td>Forge key-value storage: <code>get</code>, <code>set</code> with TTL and <code>FAIL_IF_EXISTS</code>, <code>query</code> by key prefix, and encrypted <code>getSecret</code> and <code>setSecret</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4.3 Atlassian APIs</h2>
+  <table>
+    <thead><tr><th style="width:27%">API</th><th>What Clearance uses it for</th></tr></thead>
+    <tbody>
+      <tr><td>Jira REST API v3</td><td>Projects, versions, JQL search for work items and incidents, users, permissions, comments, work types, project properties, and JQL function precomputations.</td></tr>
+      <tr><td>Jira builds API</td><td><code>/rest/builds/0.1/bulk</code>: each deploy gate check appears as a build on the version's work items, in Jira's Development panel.</td></tr>
+      <tr><td>Confluence REST v1 and v2</td><td>v2 for pages, page bodies, spaces, and content properties. v1 for labels, CQL search, users, and adding labels.</td></tr>
+      <tr><td>Teamwork Graph (GraphQL)</td><td>Goals, linked pull requests, and linked deployments of each work item. It fills the goal, pull request, and CI parts of the snapshot.</td></tr>
+      <tr><td>Product events</td><td><code>avi:jira:released:version</code>, <code>avi:jira:unreleased:version</code>, <code>avi:confluence:added:label</code> and <code>removed:label</code>, and app installed or upgraded.</td></tr>
+      <tr><td>Rovo and MCP modules</td><td>An agent, three skills, five actions, and an MCP server so Rovo and outside AI tools can call Clearance.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4.4 Website</h2>
+  <table>
+    <thead><tr><th style="width:27%">Technology</th><th style="width:17%">Version</th><th>Job</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Next.js</strong> (App Router)</td><td>16.4.6</td><td>The landing page, the sample desk, the docs, privacy, social images, and file downloads for the GitHub Action. Two route groups with their own layouts: <code>(site)</code> for the landing, docs, and privacy pages, <code>(app)</code> for the sample desk. Runs on port 4317 with Turbopack in development.</td></tr>
+      <tr><td>React</td><td>19.3.1</td><td>The website's UI. Server components for static pages, a client component for the interactive sample desk.</td></tr>
+      <tr><td>Site design kit</td><td>static files</td><td>The landing, docs, and privacy pages: plain CSS and JavaScript in <code>public/assets</code> (layout, sections, UI fragments, motion, diagram cards, brand icons) with the site's own overrides in <code>public/site.css</code>. The kit's files are never edited, only overridden.</td></tr>
+      <tr><td>Tailwind CSS</td><td>4.3.3</td><td>The sample desk's styling, with <code>@tailwindcss/turbopack</code> and design tokens in <code>src/app/globals.css</code> taken from the landing page's product screens, so the desk and the landing page are one product.</td></tr>
+      <tr><td>shadcn components on Base UI</td><td>shadcn ^4.23, <code>@base-ui/react</code> ^1.9</td><td>Accessible Button, Dialog, Input, Select, Sheet, and Textarea in <code>src/components/ui</code>.</td></tr>
+      <tr><td>Medusa UI</td><td><code>@medusajs/ui</code> ^4.3, <code>@medusajs/ui-preset</code> ^2.23</td><td>The status badges on the desk (verdicts and signal effects as tag-coloured badges, no border and no dot), in the dark mode set by <code>data-mode="dark"</code>. The landing page draws the same badges and brand-icon tiles in CSS.</td></tr>
+      <tr><td>lucide-react, cva, cn, tw-animate-css</td><td>current</td><td>Icons, component variants, class name joining, and animations.</td></tr>
+      <tr><td>next/font</td><td>built in</td><td>Google Sans (all text) and Google Sans Code (figures and code), self-hosted at build time.</td></tr>
+      <tr><td>Browser localStorage</td><td>built in</td><td>Keeps the visitor's sample waivers, filings, and messages between visits. Nothing leaves the browser.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4.5 CI integration, tooling, and this guide</h2>
+  <table>
+    <thead><tr><th style="width:27%">Technology</th><th style="width:17%">Version</th><th>Job</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub Action</td><td>node24, no dependencies</td><td><code>ci/github-action</code>: asks the gate, fails the job on the chosen verdict, and can post a GitHub check on the pull request.</td></tr>
+      <tr><td>CI snippets</td><td>text</td><td>GitLab CI, Bitbucket Pipelines, Jenkins, and any shell with <code>curl</code>, generated by <code>forge/src/engine/ci.ts</code> and tested.</td></tr>
+      <tr><td><code>tsx</code> with <code>node:test</code></td><td>^4.23</td><td>Runs the 147 tests directly from TypeScript, with Node's built-in test runner.</td></tr>
+      <tr><td>ESLint</td><td>9, <code>eslint-config-next</code> 16.4.6</td><td>Lint for the website and engine. <code>forge lint</code> checks the manifest and scopes.</td></tr>
+      <tr><td><code>js-yaml</code></td><td>^4.3.2</td><td>Lets tests read <code>action.yml</code> and the manifest.</td></tr>
+      <tr><td>Mermaid, playwright-core</td><td>11.17.2, 1.65.1</td><td>Draw this guide's diagrams and print it to PDF through a local browser. Kept outside the project.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4.6 What the project deliberately does not use</h2>
+  <div class="grid2">
+    <div class="card"><h4>No server and no database of our own</h4><p>Forge hosts the code. Forge storage holds Clearance's own records, and everything else stays in Jira and Confluence where it already lives.</p></div>
+    <div class="card"><h4>No outbound calls</h4><p>The app never calls anything outside Atlassian. It still does not qualify for the “Runs on Atlassian” badge, because the deploy gate's answer is computed per request and goes to the pipeline holding the token, which is the point of the gate.</p></div>
+    <div class="card"><h4>No GitHub login or tokens</h4><p>Pull request and deployment facts come through Jira's own GitHub, GitLab, and Bitbucket integrations via the Teamwork Graph. CI proves itself with a Clearance token instead.</p></div>
+    <div class="card"><h4>No model calls of our own</h4><p>The engine is rules, not AI. Rovo is Atlassian's AI, and it can only call our deterministic actions.</p></div>
+  </div>
+</section>
+
+<!-- ===================================================================== PART 5 -->
+<section class="part">
+  <div class="part-label">Part 5</div>
+  <h1>The repository, file by file</h1>
+  <div class="part-intro lead">
+    About 12,600 lines in the Forge app and about 5,800 in the website, CI action, and scripts, plus the site's design kit in <code>public/assets</code>. The engine is shared: the website imports
+    it straight from <code>forge/src/engine</code>.
+  </div>
+
+<pre class="tree">clearance/
+├── forge/                      The Forge app: everything deployed to Atlassian
+│   ├── manifest.yml            Every module, function, scope, and resource (Part 11)
+│   ├── prompts/agent.txt       The Rovo agent's instructions
+│   ├── skills/                 Rovo skills: assess-clearance, explain-hold, record-clearance
+│   ├── assets/                 Icons for the app and the GitHub Action
+│   └── src/
+│       ├── index.ts            Entry points: resolvers, web trigger, triggers, Rovo actions, JQL function
+│       ├── service.ts          The flows: load, waive, ask, sign, file, gate, release, watch, banner, audit
+│       ├── live.ts             Jira and Confluence reads and writes, with the caller's identity
+│       ├── graph.ts            Teamwork Graph reads: goals, pull requests, deployments
+│       ├── store.ts            Forge storage: records, settings, summaries, watches, tokens, claims
+│       ├── shared.ts           Types shared by backend and screens
+│       ├── desk-view.ts        Turns a brief and its record into what the desk shows
+│       ├── engine/             Pure TypeScript. No network. Shared with the website.
+│       └── frontend/           UI Kit screens
+├── src/                        The website (Next.js)
+│   ├── app/                    (site)/: page.tsx (landing), docs/, privacy/, layout.tsx
+│   │                           (app)/: desk/, layout.tsx · ci/github-action/[file]/,
+│   │                           globals.css, icon.svg, opengraph-image.tsx
+│   ├── components/             desk.tsx, desk-ui.tsx, brief-view.tsx, agent-panel.tsx, kit.tsx, ui/
+│   └── lib/                    desk-store.ts, persist.ts (+ test), utils.ts
+├── public/                     assets/ (the site's design kit), site.css (its overrides), mark.svg
+├── ci/github-action/           action.yml, main.mjs, index.mjs (+ test)
+├── ci/snippets.test.mjs        Checks the CI snippets for every system
+├── scripts/seed-site.mjs       Seeds Northwind data into a real Atlassian site
+├── docs/                       devpost.md (submission text), guide/ (this document)
+├── README.md, AGENTS.md        Project readme, and the Next.js note for coding agents
+├── .agents/, .claude/skills/   Design skills used on the website (not part of the app, Part 17.2)
+└── .env.local                  Local credentials. Never committed or printed (Part 8.7)</pre>
+
+  <h2>5.1 The engine, <code>forge/src/engine</code></h2>
+  <table class="compact">
+    <thead><tr><th style="width:17%">File</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>types.ts</code></td><td>The data model: Snapshot, Signal, Brief, Waiver, ShippedRecord, and the rest (Part 6).</td></tr>
+      <tr><td><code>score.ts</code></td><td><code>assess()</code>: every signal rule, waivers, lapses, dissent, the score and verdict, and the waive and file permission checks.</td></tr>
+      <tr><td><code>plan.ts</code></td><td><code>pathToClear()</code>: the steps to Clear, grouped by person, with the projected verdict.</td></tr>
+      <tr><td><code>map.ts</code></td><td>Turns raw Jira and Confluence data into engine types: priorities, statuses, severities, sign-off labels, freeze blocks, page text to decisions, deployments to CI state.</td></tr>
+      <tr><td><code>parse.ts</code></td><td>Reads dates and windows out of text, decision kinds, named owners, version mentions, components.</td></tr>
+      <tr><td><code>signoffs.ts</code>, <code>changes.ts</code>, <code>people.ts</code></td><td>Applies recorded sign-offs. Digests and “what changed since last look”. Everyone named in a snapshot.</td></tr>
+      <tr><td><code>gate.ts</code>, <code>tokens.ts</code></td><td>The gate's HTTP status and report. Token format, names, project limits, and refusals.</td></tr>
+      <tr><td><code>notify.ts</code></td><td>Who blocked a build, gate comments, the hourly check's “what got worse”, and who to mention.</td></tr>
+      <tr><td><code>builds.ts</code>, <code>jql.ts</code>, <code>freeze.ts</code></td><td>Jira builds from gate checks. The blocking set and <code>clearanceBlocking()</code> answers. Published verdicts, freeze windows, banner text.</td></tr>
+      <tr><td><code>after.ts</code>, <code>queue.ts</code></td><td>Incidents after a release and past misses. The “Waiting on you” queue.</td></tr>
+      <tr><td><code>record.ts</code>, <code>audit.ts</code>, <code>format.ts</code></td><td>Confluence decision record and audit page bodies. Dates, labels, and plurals.</td></tr>
+      <tr><td><code>agent.ts</code>, <code>ci.ts</code>, <code>fixtures.ts</code></td><td>The website's deterministic “Ask Clearance” answers. CI snippets. The Northwind and Cartwheel sample data.</td></tr>
+      <tr><td><code>*.test.ts</code></td><td>15 test files: after, agent, audit, blocks, builds, cartwheel, freeze, gate, jql, map, notify, plan, queue, score, tokens.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.2 The screens, <code>forge/src/frontend</code></h2>
+  <table class="compact">
+    <thead><tr><th style="width:17%">File</th><th>What it draws</th></tr></thead>
+    <tbody>
+      <tr><td><code>index.tsx</code></td><td>The single entry point. Picks the screen from the module key: issue panel, releases page, gadget, admin page, project settings, or the desk.</td></tr>
+      <tr><td><code>desk.tsx</code></td><td>The release desk: stamp, path to Clear, signals, waive, ask, sign off, file, history, changes, sources.</td></tr>
+      <tr><td><code>panel.tsx</code></td><td>The work item panel: this item's release verdict and what about this item counts.</td></tr>
+      <tr><td><code>overview.tsx</code>, <code>queue.tsx</code></td><td>The releases page and gadget, “Waiting on you”, and “Recently shipped”.</td></tr>
+      <tr><td><code>settings.tsx</code></td><td>The admin page (CI tokens, setup checks, audit) and project settings.</td></tr>
+      <tr><td><code>macro.tsx</code>, <code>banner.tsx</code></td><td>The Confluence freeze block (form and view) and the freeze page banner.</td></tr>
+      <tr><td><code>answer.tsx</code>, <code>ui.tsx</code>, <code>sample.ts</code></td><td>The approve or decline dialog. Shared stamps and lozenges. Sample mode for projects with no versions yet.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================================== PART 6 -->
+<section class="part">
+  <div class="part-label">Part 6</div>
+  <h1>The data model</h1>
+  <div class="part-intro lead">
+    Three kinds of data matter: the <strong>snapshot</strong> of facts read now, the <strong>brief</strong> the engine computes from it,
+    and the <strong>release record</strong> Clearance keeps so that human decisions survive between reads. All types live in
+    <code>forge/src/engine/types.ts</code> and <code>forge/src/shared.ts</code>.
+  </div>
+
+  <figure class="short">
+<pre class="mermaid" data-name="data model">
+flowchart LR
+  subgraph IN["Inputs to assess"]
+    direction TB
+    S["Snapshot&lt;br/&gt;facts read just now"]
+    W["Waivers&lt;br/&gt;from the release record"]
+    O["Options&lt;br/&gt;late-work hours, incomplete read"]
+  end
+  A(["assess"])
+  B["Brief&lt;br/&gt;verdict, score, headline, signals,&lt;br/&gt;waived, lapsed, counts, actions"]
+  P(["pathToClear"])
+  G(["gateReport"])
+  V(["presentDesk"])
+  S --> A
+  W --> A
+  O --> A
+  A --> B
+  B --> P
+  B --> G
+  B --> V
+</pre>
+    <figcaption>Figure 3. The engine is a pure function: the same snapshot, waivers, and options always give the same brief.</figcaption>
+  </figure>
+
+  <h2>6.1 The snapshot: what Clearance reads</h2>
+  <table class="compact">
+    <thead><tr><th style="width:17%">Field</th><th style="width:43%">Contents</th><th>Where it comes from</th></tr></thead>
+    <tbody>
+      <tr><td><code>project</code></td><td>Key, name, and project lead.</td><td>Jira project</td></tr>
+      <tr><td><code>release</code></td><td>Version id, name, release date, released or not, description.</td><td>Jira versions of the project</td></tr>
+      <tr><td><code>issues</code></td><td>Each work item's key, summary, work type, status and status category, priority, assignee, components, labels, created time, “blocked by” links, and linked goal ids.</td><td>JQL <code>project = X AND fixVersion = id</code>, plus Teamwork Graph for goals</td></tr>
+      <tr><td><code>decisions</code></td><td>Title, owner, status (accepted, proposed, superseded), kind (freeze, constraint, approval, note), date window, components it applies to.</td><td>Confluence pages, from a freeze block or from the page text</td></tr>
+      <tr><td><code>incidents</code></td><td>Key, severity (sev-1 to sev-3), open or resolved, components, opened time, commander (assignee), whether it is in this version.</td><td>JQL for the incident work type, in this project and up to five more</td></tr>
+      <tr><td><code>goals</code></td><td>Goal id, name, on track or dropped (archived), link.</td><td>Teamwork Graph</td></tr>
+      <tr><td><code>pullRequests</code></td><td>Title, work item, status: open, draft, changes requested, merged, declined.</td><td>Teamwork Graph</td></tr>
+      <tr><td><code>acknowledgements</code></td><td>Sign-off role (Security, On-call, Support, or any role the project requires), the person, and the status.</td><td>Labelled work items, sign-offs recorded on the desk, required roles in settings</td></tr>
+      <tr><td><code>history</code></td><td>Past misses: resolved incidents on components, including incidents that followed earlier releases.</td><td>Incident search and earlier release records</td></tr>
+      <tr><td><code>ci</code></td><td>Green, red, or unknown, with the pipeline name.</td><td>Deployments linked through the Teamwork Graph</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6.2 The signal and the brief: what the engine returns</h2>
+  <div class="grid2">
+    <div class="card">
+      <h4>Signal</h4>
+      <ul class="small">
+        <li><code>id</code>: stable, such as <code>freeze:dec-freeze</code> or <code>blocker:CART-141</code>. Waivers attach to it.</li>
+        <li><code>effect</code> and <code>points</code>: how serious, and how much it costs.</li>
+        <li><code>rule</code>, <code>title</code>, <code>detail</code>, <code>action</code>: which rule fired, in plain words, and the next step.</li>
+        <li><code>sourceLabel</code> and <code>url</code>: where the evidence is.</li>
+        <li><code>issueKeys</code>: the work items it is about.</li>
+        <li><code>owner</code>: the person who can resolve or waive it, when known.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Brief</h4>
+      <ul class="small">
+        <li><code>verdict</code>, <code>score</code>, <code>headline</code>.</li>
+        <li><code>signals</code>: open signals, sorted no-go first, then by points.</li>
+        <li><code>waived</code> and <code>lapsed</code>: overridden signals, and waivers that no longer hold.</li>
+        <li><code>counts</code> of each effect, and <code>actions</code>, the next steps of every no-go and hold.</li>
+        <li><code>contestedIssueKeys</code> (work named on no-go and hold signals) and <code>quietIssueCount</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>6.3 The release record: what Clearance keeps</h2>
+  <p>Facts are re-read every time. Human decisions are not facts in Jira, so Clearance keeps them in one record per version, <code>StoredRelease</code>:</p>
+  <table class="compact">
+    <thead><tr><th style="width:17%">Field</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>waivers</code></td><td>Signal id, reason, signer's name and account id, time, and the effect and points the signal had when it was waived (used to detect lapses).</td></tr>
+      <tr><td><code>requests</code></td><td>“Ask the owner” requests: who asked whom, the reason, pending, approved, or declined, and the owner's note.</td></tr>
+      <tr><td><code>signOffs</code></td><td>Sign-offs given or declined on the desk: role, person, note, time.</td></tr>
+      <tr><td><code>decision</code></td><td>The filed verdict: verdict, score, note, who, when, headline, and the decision record page link.</td></tr>
+      <tr><td><code>history</code></td><td>Up to 200 events: waived, withdrawn, requested, approved, declined, filed, acknowledged, sign-off declined, gate, alerted, released, unreleased, incident.</td></tr>
+      <tr><td><code>digests</code></td><td>The last two looks at the brief, so the desk can say what changed since the last look.</td></tr>
+      <tr><td><code>shipped</code></td><td>The verdict at release: verdict, score, headline, what was open, how many waivers, who released, when, components, and incidents in the week after.</td></tr>
+      <tr><td><code>blocking</code></td><td>The blocking set that <code>clearanceBlocking()</code> returns for this version.</td></tr>
+      <tr><td><code>published</code></td><td>A fingerprint and time of the verdict last published to the Jira project for Confluence.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6.4 Project settings</h2>
+  <p>One settings object per project, editable by Jira admins and project admins. The defaults work without any setup.</p>
+  <table class="compact">
+    <thead><tr><th style="width:24%">Setting</th><th style="width:22%">Default</th><th>What it changes</th></tr></thead>
+    <tbody>
+      <tr><td>Labels for decision pages</td><td><code>decision</code>, <code>freeze</code></td><td>Which Confluence labels mark decision and freeze pages.</td></tr>
+      <tr><td>Spaces</td><td>all spaces</td><td>Optionally only read pages from these spaces.</td></tr>
+      <tr><td>Incident work type</td><td><code>Incident</code></td><td>Which work type counts as an incident.</td></tr>
+      <tr><td>Also read incidents from</td><td>none (up to 5)</td><td>Other projects, such as a service desk, whose incidents count.</td></tr>
+      <tr><td>Late work window</td><td>48 hours</td><td>Unfinished work added inside it is a hold. 0 turns it off. At most 14 days.</td></tr>
+      <tr><td>Required sign-offs</td><td>none</td><td>Roles, and optionally people, that must sign off on every release.</td></tr>
+      <tr><td>Who can waive a signal</td><td>anyone (open)</td><td>Open, owners only, or people with the “Waive Clearance signals” project permission.</td></tr>
+      <tr><td>Who can file a verdict</td><td>anyone (open)</td><td>Open, or people with the “File Clearance verdicts” project permission.</td></tr>
+      <tr><td>Decision record pages</td><td>not set</td><td>The space filed verdicts are written to as Confluence pages.</td></tr>
+      <tr><td>Gate notices</td><td>on</td><td>Mention the owners when the deploy gate stops a build.</td></tr>
+      <tr><td>Hourly check</td><td>off</td><td>Check releases due soon every hour, and comment when one gets worse. Reads as whoever switched it on. Up to 5 watchers are mentioned on every alert.</td></tr>
+      <tr><td>Builds in Jira</td><td>on</td><td>Show each gate check as a build on the version's work items.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================================== PART 7 -->
+<section class="part">
+  <div class="part-label">Part 7</div>
+  <h1>The scoring engine</h1>
+  <div class="part-intro lead">
+    The heart of the project: <code>assess()</code> in <code>forge/src/engine/score.ts</code>. It is deterministic: it uses no AI,
+    no randomness, and no network, so every verdict can be explained line by line and tested.
+  </div>
+
+  <h2>7.1 What <code>assess()</code> does, in order</h2>
+  <figure>
+    <div class="steps">
+      <div class="step"><b>1</b><div>Run every rule over the snapshot. Each finding becomes a signal with a stable id, an effect, and points.</div></div>
+      <div class="step"><b>2</b><div>Keep only valid waivers: a reason of 20 or more characters and a signer name of 2 or more.</div></div>
+      <div class="step"><b>3</b><div>Match waivers to signals by id, as in the diagram below: no waiver means open, a waiver on a signal that is no worse means waived, and a waiver on a signal that got worse means lapsed.</div></div>
+      <div class="step"><b>4</b><div>Every waiver signed by someone other than the signal's named owner adds a dissent: a watch worth 3 points.</div></div>
+      <div class="step"><b>5</b><div>Sort the open signals: no-go, hold, watch, in your favor, then by points, then by title.</div></div>
+      <div class="step"><b>6</b><div>Compute the score and verdict from the open signals (Part 7.2).</div></div>
+      <div class="step"><b>7</b><div>Write the headline, the counts, the contested work items, and the next actions.</div></div>
+    </div>
+<pre class="mermaid" data-name="waiver branch">
+flowchart LR
+  S["A signal"] --> Q1{"Waiver?"}
+  Q1 -- "no" --> O["Open: counts"]
+  Q1 -- "yes" --> Q2{"Worse since?"}
+  Q2 -- "no" --> W["Waived: stops counting"]
+  Q2 -- "yes" --> L["Lapsed: counts again, with a note"]
+</pre>
+    <figcaption>Figure 4. The seven steps of assess(), and how step 3 treats each signal.</figcaption>
+  </figure>
+
+  <h2>7.2 The arithmetic</h2>
+  <pre class="code">score = 100 − (sum of the points of every open signal)
+if any open signal is a no-go:  score = min(score, 49), then max(score, 8)
+else if any open signal is a hold:  score = min(score, 79)
+score is rounded and kept between 0 and 100
+
+verdict = No-go  if any open signal is a no-go
+          Hold   if any open signal is a hold, or the score is under 70
+          Clear  otherwise</pre>
+  <p>
+    The caps make the number agree with the stamp: every No-go scores 8 to 49, every Hold at most 79, and every Clear 70 to 100. One
+    no-go can never hide behind a decent-looking score. The floor of 8 keeps a No-go from reading 0, which looks like a broken read. Clear
+    needs no open no-go and no open hold, and at most 30 points of watches. Enough small worries (eleven watches of 3 points, for example)
+    still hold a release.
+  </p>
+
+  <h2>7.3 Every rule</h2>
+  <table class="compact">
+    <thead><tr><th style="width:42%">When it fires</th><th style="width:12%">Effect</th><th style="width:16%">Points</th><th>Named owner</th></tr></thead>
+    <tbody>
+      <tr><td>A deployment linked to the version failed or was rolled back</td><td><span class="fx fx-nogo">No-go</span></td><td>25</td><td>none</td></tr>
+      <tr><td>Open work item with priority Blocker (Jira “Highest”)</td><td><span class="fx fx-nogo">No-go</span></td><td>22</td><td>assignee</td></tr>
+      <tr><td>Open sev-1 incident on a component in the version, or in the version</td><td><span class="fx fx-nogo">No-go</span></td><td>22</td><td>commander</td></tr>
+      <tr><td>Accepted freeze whose window holds the release date (on matching components, if it names any)</td><td><span class="fx fx-nogo">No-go</span></td><td>20, or hold 8 if the version has no date</td><td>freeze owner</td></tr>
+      <tr><td>Open sev-2 incident on a component in the version</td><td><span class="fx fx-hold">Hold</span></td><td>10</td><td>commander</td></tr>
+      <tr><td>Open work still serving a dropped goal</td><td><span class="fx fx-hold">Hold</span></td><td>10</td><td>goal owner</td></tr>
+      <tr><td>Critical work item not done</td><td><span class="fx fx-hold">Hold</span></td><td>8</td><td>assignee (in the path)</td></tr>
+      <tr><td>Accepted constraint covering open work</td><td><span class="fx fx-hold">Hold</span></td><td>8</td><td>decision owner</td></tr>
+      <tr><td>Decision or freeze only proposed</td><td><span class="fx fx-hold">Hold</span></td><td>8, or watch 3 if a decision is more than 30 days out</td><td>decision owner</td></tr>
+      <tr><td>Sign-off asked or missing</td><td><span class="fx fx-hold">Hold</span></td><td>8 Security, 5 others. Watch 4 or 3 if more than 14 days out</td><td>person asked</td></tr>
+      <tr><td>Sign-off declined</td><td><span class="fx fx-hold">Hold</span></td><td>8 Security, 5 others</td><td>who declined</td></tr>
+      <tr><td>Version has no work items</td><td><span class="fx fx-hold">Hold</span></td><td>8</td><td>none</td></tr>
+      <tr><td>Clearance did not read the whole release (Part 7.8)</td><td><span class="fx fx-hold">Hold</span></td><td>8</td><td>none</td></tr>
+      <tr><td>Open work blocked by an open work item</td><td><span class="fx fx-hold">Hold</span></td><td>6</td><td>assignee (in the path)</td></tr>
+      <tr><td>Unfinished work added inside the late-work window (48 hours by default)</td><td><span class="fx fx-hold">Hold</span></td><td>6</td><td>assignee (in the path)</td></tr>
+      <tr><td>Unassigned open work, release within 14 days</td><td><span class="fx fx-hold">Hold</span></td><td>6, or watch 4 within 45 days or undated</td><td>none</td></tr>
+      <tr><td>Pull request with changes requested, or open within 7 days of release</td><td><span class="fx fx-hold">Hold</span></td><td>5. Watch 3 if a draft or further out. At most 10 across all pull requests</td><td>assignee (in the path)</td></tr>
+      <tr><td>Open sev-3 incident on a component in the version</td><td><span class="fx fx-watch">Watch</span></td><td>4</td><td>commander</td></tr>
+      <tr><td>Open work with no goal, while other work in the version has one</td><td><span class="fx fx-watch">Watch</span></td><td>4</td><td>assignee (in the path)</td></tr>
+      <tr><td>Past miss: a resolved incident on the same components within 18 months, including incidents that followed earlier releases</td><td><span class="fx fx-watch">Watch</span></td><td>3</td><td>none</td></tr>
+      <tr><td>Dissent: a waiver from someone other than the named owner</td><td><span class="fx fx-watch">Watch</span></td><td>3</td><td>the owner</td></tr>
+      <tr><td>No deployment linked to the version</td><td><span class="fx fx-watch">Watch</span></td><td>2</td><td>none</td></tr>
+      <tr><td>Accepted approval touching the release, or an on-track goal it serves</td><td><span class="fx fx-support">In your favor</span></td><td>0</td><td>approver, goal owner</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">“Assignee (in the path)” means the signal itself names no owner, but the path to Clear assigns the step to the work item's assignee. The website's signal table leaves out three of these rows: the incomplete read, sev-3 incidents, and draft pull requests.</p>
+
+  <h2>7.4 Worked example: Northwind PAY 2.4 Filing week</h2>
+  <table class="compact">
+    <thead><tr><th>Signal</th><th>Effect</th><th class="n">Points</th><th>Owner</th></tr></thead>
+    <tbody>
+      <tr><td>Accepted freeze covers this release</td><td><span class="fx fx-nogo">No-go</span></td><td class="n">20</td><td>Priya Shah</td></tr>
+      <tr><td>INC-88 is still open (sev-2)</td><td><span class="fx fx-hold">Hold</span></td><td class="n">10</td><td>Dev Patel</td></tr>
+      <tr><td>Anika Rao has not acknowledged Security</td><td><span class="fx fx-hold">Hold</span></td><td class="n">8</td><td>Anika Rao</td></tr>
+      <tr><td>PAY-214 is still Critical</td><td><span class="fx fx-hold">Hold</span></td><td class="n">8</td><td>assignee</td></tr>
+      <tr><td>PAY-228 landed in the last two days</td><td><span class="fx fx-hold">Hold</span></td><td class="n">6</td><td>assignee</td></tr>
+      <tr><td>PAY-214 has an open pull request · PAY-228 has changes requested</td><td><span class="fx fx-hold">Hold</span></td><td class="n">5 + 5</td><td>assignees</td></tr>
+      <tr><td>PAY-228 is not linked to a goal</td><td><span class="fx fx-watch">Watch</span></td><td class="n">4</td><td></td></tr>
+      <tr><td>This rhymes with “Filing-week retry storm”</td><td><span class="fx fx-watch">Watch</span></td><td class="n">3</td><td></td></tr>
+      <tr><td>Still serves “Cut failed captures below 1.2%”</td><td><span class="fx fx-support">In your favor</span></td><td class="n">0</td><td>Rohan Iyer</td></tr>
+      <tr><td colspan="2"><strong>Total</strong></td><td class="n"><strong>69</strong></td><td></td></tr>
+    </tbody>
+  </table>
+  <table class="compact">
+    <thead><tr><th style="width:30%">Scenario</th><th style="width:30%">Calculation</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>As read</td><td>100 − 69 = 31. A no-go is open: min(31, 49) = 31</td><td><span class="fx fx-nogo">No-go 31</span></td></tr>
+      <tr><td>Priya Shah, the freeze owner, waives the freeze</td><td>100 − 49 = 51. Holds remain: min(51, 79)</td><td><span class="fx fx-hold">Hold 51</span></td></tr>
+      <tr><td>Rohan Iyer waives it instead</td><td>The freeze goes, but a dissent “Waiver filed without Priya Shah” adds 3: 100 − 52</td><td><span class="fx fx-hold">Hold 48</span>, with the dissent on the record</td></tr>
+      <tr><td>Path to Clear: all 7 steps done</td><td>Only the two watches remain: 100 − 7 = 93</td><td><span class="fx fx-support">Clear 93</span>. 7 steps for 5 people: Arun Mehta 2, Kabir Das 2, Priya Shah, Dev Patel, Anika Rao</td></tr>
+    </tbody>
+  </table>
+
+  <h2>7.5 Worked example: Cartwheel CART 4.0 Black Friday</h2>
+  <p>
+    Open signals: blocker <code>CART-141</code> (22), sev-1 <code>CART-150</code> (22), the peak-season freeze (20), <code>CART-143</code> blocked
+    by <code>CART-141</code> (6), <code>CART-146</code> unassigned within 14 days (6), two pull requests (5 + 5), the On-call sign-off from Jo Park (5),
+    and a past miss, the October checkout brownout (3). The total is 94, so 100 − 94 = 6, raised to the floor:
+    <span class="fx fx-nogo">No-go 8</span>. The path to Clear has 8 steps. Done, only the 3-point past miss remains: <span class="fx fx-support">Clear 97</span>.
+    The sibling hotfix 3.9.2 has only the sev-1: 100 − 22 = 78, capped to <span class="fx fx-nogo">No-go 49</span>. If Sam Whitfield, the incident
+    commander, waives it, it is <span class="fx fx-support">Clear 100</span> with no dissent, because he is the owner.
+  </p>
+
+  <h2>7.6 Waivers, dissent, and lapses</h2>
+  <div class="grid2">
+    <div class="card">
+      <h4>A waiver is valid when</h4>
+      <ul class="small">
+        <li>the reason is at least 20 characters and the signer's name at least 2;</li>
+        <li>the project's waiver policy lets this person waive (open, owners only, or the project permission). The named owner can always waive;</li>
+        <li>it matches a signal id that still fires.</li>
+      </ul>
+      <p class="small">It stores the effect and points the signal had at that moment. The signer can withdraw it later, and the history keeps both events.</p>
+    </div>
+    <div class="card">
+      <h4>A waiver lapses when the risk gets worse</h4>
+      <p class="small">If the effect gets more serious (watch to hold, hold to no-go), or stays the same but the points rise, the waiver no longer applies. The signal counts again and the desk explains why.</p>
+      <p class="small"><strong>Example:</strong> Dev Patel waives INC-88 while it is sev-2 (hold, 10). The incident is raised to sev-1, which makes it a no-go worth 22. The waiver lapses and the release returns to No-go with a note: “Dev Patel waived this as Hold on … It is now No-go, so that waiver no longer applies.”</p>
+    </div>
+  </div>
+
+  <h2>7.7 The path to Clear</h2>
+  <p>
+    <code>pathToClear()</code> in <code>plan.ts</code> answers “what exactly has to happen?”. It takes every open no-go and hold. If that is still
+    not enough for Clear (because the leftover watches add up to more than 30 points), it adds watches, largest first, until the projected
+    verdict is Clear. Each step names an owner: the signal's owner, or else the assignee of its first work item. Steps are grouped by
+    person, people with the most steps first, and the projected score and verdict come from the same <code>verdictFor()</code> the real
+    score uses, so the projection is exact.
+  </p>
+
+  <h2>7.8 How facts are read out of Jira and Confluence</h2>
+  <table class="compact">
+    <thead><tr><th style="width:20%">Fact</th><th>How Clearance decides</th></tr></thead>
+    <tbody>
+      <tr><td>Which pages</td><td>Pages with the configured labels (up to 50). If none, a Confluence search for the version name on pages labelled or titled decision or freeze (up to 8). A page counts if it mentions this version, has a freeze block for it, or is a <em>loose freeze</em>: a freeze page in the project's own space that names no version at all.</td></tr>
+      <tr><td>Freeze block</td><td>The structured macro's fields are taken as they are: kind, status, start, end, components, versions, owner account, and note. No guessing.</td></tr>
+      <tr><td>Page text</td><td>Kind by keywords (“freeze”, “do not ship” means freeze, “approved” means approval, “must not” means constraint). Status: “superseded”, “proposed”, “draft”, or “RFC”, otherwise accepted. A window from dates like <code>2026-11-23 to 2026-11-30</code>, “23–30 November”, or “November 23–30”. The owner from cues such as “Owner:”, “approved by”, or “waivers only from” followed by a full name, else the page owner. Components are known component names mentioned in the text.</td></tr>
+      <tr><td>Owners</td><td>Names found in text are matched to Jira accounts by user search, so Clearance can mention them.</td></tr>
+      <tr><td>Work items</td><td>Priority Highest maps to Blocker, Major to High, Minor, Trivial, and Lowest to Low. “Is blocked by” links count while the blocker is open.</td></tr>
+      <tr><td>Incidents</td><td>The incident work type created in the last 540 days, in this project and up to 5 more. Severity from labels (<code>sev-1</code>, <code>sev1</code>, <code>severity-1</code>), else from priority: Blocker is sev-1, Critical and High are sev-2, the rest sev-3. Done means resolved.</td></tr>
+      <tr><td>Sign-offs</td><td>Labels <code>ack-security</code> or <code>security-review</code> mean Security, <code>ack-oncall</code> On-call, <code>ack-support</code> Support. Done means acknowledged, an open item with an assignee means asked, without one missing. Sign-offs given on the desk and required roles from settings are added.</td></tr>
+      <tr><td>Teamwork Graph</td><td>An <code>echo</code> probe first, then each work item's goals, pull requests, and deployments, 4 at a time, up to 20 work items, open work first. A full query falls back to a flat query.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Incomplete reads</h3>
+  <p>
+    When a read hits a limit, the brief gets a hold signal, “Clearance did not read the whole release”, worth 8 points, with the limit
+    named: more than 200 work items, more than 200 incidents, more than 50 labelled pages, or Teamwork Graph lookups for only some of the
+    work. A partial look therefore can never come back Clear.
+  </p>
+  <div class="box risk">
+    <p><strong>Found while writing this guide:</strong> the Teamwork Graph lookup stops at 20 work items, and any version with more than 20 work items is marked incomplete. So today a real release of 21 or more work items can never be Clear unless someone waives the incomplete-read signal. The sample releases are small, so the demo does not show this. Part 17 lists the fix.</p>
+  </div>
+</section>
+
+<!-- ===================================================================== PART 8 -->
+<section class="part">
+  <div class="part-label">Part 8</div>
+  <h1>Authentication, identity, and permissions</h1>
+  <div class="part-intro lead">
+    Clearance never handles a password and never runs its own login. People are authenticated by Atlassian. Pipelines are
+    authenticated by a Clearance CI token. Everything else is a question of <em>whose identity each request uses</em>, and this part
+    answers that for every flow.
+  </div>
+
+  <h2>8.1 Four kinds of callers</h2>
+  <figure>
+    <div class="lanes">
+      <div class="lane-head"><span>Caller</span><span></span><span>How Clearance knows who it is</span><span></span><span>Reads run as</span></div>
+      <div class="lane">
+        <div><b>A person in Jira or Confluence</b>Signed in to Atlassian with SSO, or a password and two-step verification.</div><i>→</i>
+        <div><b>Signed Forge context</b>Forge attaches the person's account id to every <code>invoke()</code>.</div><i>→</i>
+        <div><b><code>asUser()</code></b>That person.</div>
+      </div>
+      <div class="lane">
+        <div><b>A CI pipeline</b>No Atlassian account.</div><i>→</i>
+        <div><b>CI token</b><code>Authorization: Bearer</code>, checked against a stored hash and the token's projects.</div><i>→</i>
+        <div><b><code>asUser(creator)</code></b>The admin who created the token.</div>
+      </div>
+      <div class="lane">
+        <div><b>A product event or the hourly schedule</b>Nobody present.</div><i>→</i>
+        <div><b>The event or the settings</b>A release event carries the actor. Settings name whoever switched the hourly check on.</div><i>→</i>
+        <div><b><code>asUser(account)</code></b>The releaser, or the watcher.</div>
+      </div>
+      <div class="lane">
+        <div><b>Rovo chat or an MCP client</b>A signed-in person, through AI.</div><i>→</i>
+        <div><b>The person's context</b>Actions run in the context of the person chatting.</div><i>→</i>
+        <div><b><code>asUser()</code></b>That person.</div>
+      </div>
+      <div class="lane-foot"><b>And for writes that must not depend on the reader:</b> <code>asApp()</code>, the app's own identity. It posts comments Clearance makes on its own (gate notices, hourly alerts, release comments), sends builds, writes project and content properties, and updates JQL answers.</div>
+    </div>
+    <figcaption>Figure 5. Who a request runs as. Reads always use a real person's permissions. Some writes use the app's own identity.</figcaption>
+  </figure>
+
+  <h3>People</h3>
+  <p>
+    A person opens Jira or Confluence already signed in to their Atlassian account, through the company's SSO or a password with
+    two-step verification. When a Clearance screen calls the backend with <code>invoke()</code>, Forge attaches a signed context that
+    includes the person's <strong>account id</strong>. The backend trusts that id, not anything the screen sends, so nobody can sign a
+    waiver as someone else. Display names come from Jira's <code>/myself</code> as that person. If an action needs an identity and
+    there is none, it refuses with “Clearance could not confirm who you are”.
+  </p>
+  <p>
+    The first time a person uses a screen that reads as them, Forge may show <strong>Allow access</strong>. That is Forge's one-time
+    consent for the app to act as that user, within the scopes the admin approved at install.
+  </p>
+
+  <h3>Pipelines</h3>
+  <p>
+    A pipeline has no Atlassian account, so it proves itself with a <strong>CI token</strong> sent as
+    <code>Authorization: Bearer …</code> to the deploy gate's web trigger URL. Part 8.4 covers tokens in full. Once the token checks out,
+    the gate reads Jira and Confluence <em>as the admin who created the token</em>, so a pipeline can never see more than that admin could.
+  </p>
+
+  <h3>Events and schedules</h3>
+  <p>
+    When someone clicks <strong>Release</strong> in Jira, the event carries their account id, and Clearance reads as them. The hourly check
+    reads as the person who switched it on, stored as <code>watchAs</code> in project settings. Freeze label events and the
+    install backfill only add or remove a content property, so they run as the app.
+  </p>
+
+  <h3>Rovo and MCP</h3>
+  <p>
+    Rovo actions run in the context of the person chatting, so <code>get-clearance</code> sees exactly what that person sees. Outside AI tools
+    reach the same five actions through Atlassian's MCP server, where the person signs in with their Atlassian account. The action that files a
+    verdict signs it with that person's name and refuses unless the confirmed verdict equals the engine's.
+  </p>
+
+  <h2>8.2 Who each flow runs as</h2>
+  <table class="compact">
+    <thead><tr><th style="width:22%">Flow</th><th style="width:30%">Reads as</th><th>Writes as</th></tr></thead>
+    <tbody>
+      <tr><td>Desk, panel, releases page, gadget</td><td>The viewer</td><td>Forge storage. Comments a person causes (asks, answers, filings, sign-off requests) are posted as that person. Decision record pages are created as that person.</td></tr>
+      <tr><td>Deploy gate</td><td>The token's creator</td><td>Owner notices as the app. Builds as the app (Jira only accepts build data from the app that declares the build provider).</td></tr>
+      <tr><td>Version released or unreleased</td><td>The person who clicked Release</td><td>The shipped record in storage. A comment as the app when it shipped against Hold or No-go.</td></tr>
+      <tr><td>Hourly check</td><td>Whoever switched it on</td><td>Alert comments as the app.</td></tr>
+      <tr><td>Freeze block</td><td>The page viewer</td><td>The <code>freeze</code> label as the viewer, the content property as the app.</td></tr>
+      <tr><td>Freeze banner</td><td>The page viewer</td><td>Nothing.</td></tr>
+      <tr><td>Publishing the verdict</td><td></td><td>The Jira project property as the app, so it never depends on the person at the desk administering the project.</td></tr>
+      <tr><td><code>clearanceBlocking()</code></td><td>Jira runs the search as the searcher and filters by their permissions</td><td>Stored answers (precomputations) as the app.</td></tr>
+      <tr><td>Rovo actions and MCP</td><td>The person chatting</td><td>A filed verdict, signed with their name.</td></tr>
+      <tr><td>Audit page</td><td>The admin</td><td>A Confluence page created as the admin.</td></tr>
+      <tr><td>Install and upgrade backfill</td><td>The app (a CQL search for pages labelled freeze)</td><td>Content properties as the app.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    In code, <code>live.ts</code> has one switch for this: <code>client(caller)</code> returns <code>api.asApp()</code> when the caller is
+    the app, and <code>api.asUser(accountId)</code> otherwise. With no account id, <code>asUser()</code> means the person in context. With
+    an account id, it is <strong>impersonation</strong>, which Forge allows only for scopes marked <code>allowImpersonation</code>.
+  </p>
+
+  <h2>8.3 Scopes: what the app may do</h2>
+  <p>An admin approves these at install and at every upgrade that adds one. “Impersonation” marks scopes Clearance also uses to read as a named account when nobody is present.</p>
+  <table class="compact">
+    <thead><tr><th style="width:33%">Scope</th><th style="width:12%">Imperson­ation</th><th>Why Clearance needs it</th></tr></thead>
+    <tbody>
+      <tr><td><code>read:jira-work</code></td><td>yes</td><td>Projects, versions, work items, incidents, JQL search, project properties.</td></tr>
+      <tr><td><code>read:jira-user</code></td><td>yes</td><td>Names, <code>/myself</code>, user search to match owner names to accounts, permissions.</td></tr>
+      <tr><td><code>write:jira-work</code></td><td></td><td>Comments: asks, answers, gate notices, alerts, release comments.</td></tr>
+      <tr><td><code>manage:jira-project</code></td><td></td><td>Writing the published verdict as a project property.</td></tr>
+      <tr><td><code>write:build-info:jira</code></td><td></td><td>Gate checks as builds in the Development panel.</td></tr>
+      <tr><td><code>read:app-data:jira</code>, <code>write:app-data:jira</code></td><td></td><td>Listing and updating stored answers of the JQL function.</td></tr>
+      <tr><td><code>read:page:confluence</code></td><td>yes</td><td>Decision and freeze page bodies, page content properties.</td></tr>
+      <tr><td><code>read:label:confluence</code></td><td>yes</td><td>Finding pages by label.</td></tr>
+      <tr><td><code>read:confluence-content.summary</code>, <code>search:confluence</code></td><td>yes</td><td>CQL search fallback and its results.</td></tr>
+      <tr><td><code>read:space:confluence</code></td><td>yes</td><td>Space keys of pages, for the home-space and space filters.</td></tr>
+      <tr><td><code>read:confluence-user</code></td><td>yes</td><td>Names of page owners.</td></tr>
+      <tr><td><code>read:confluence-space.summary</code></td><td></td><td>Space details in Confluence search results (the search fallback expands each result's space).</td></tr>
+      <tr><td><code>write:page:confluence</code></td><td></td><td>Decision record pages, audit pages, and the freeze content property.</td></tr>
+      <tr><td><code>write:label:confluence</code></td><td></td><td>Labelling a page <code>freeze</code> when a freeze block is added.</td></tr>
+      <tr><td><code>read:graph:issue:jira</code>, <code>read:graph:goal:atlassian</code>, <code>read:graph:pull-request:external</code>, <code>read:graph:deployment:external</code></td><td>yes</td><td>Teamwork Graph: goals, pull requests, and deployments of work items.</td></tr>
+      <tr><td><code>storage:app</code></td><td></td><td>Forge storage and secrets.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8.4 CI tokens</h2>
+  <div class="grid2">
+    <div class="card">
+      <h4>Creating one</h4>
+      <ul class="small">
+        <li>A Jira admin opens <strong>Apps → Clearance admin</strong>, names the token after its pipeline, and optionally limits it to projects.</li>
+        <li>Clearance makes a 4-byte random id and a 24-byte random secret (192 bits) and shows <code>clr_&lt;id&gt;.&lt;secret&gt;</code> <strong>once</strong>.</li>
+        <li>Only the SHA-256 hash of the secret is stored, inside a Forge secret, with the name, projects, and creator. The index of tokens holds no secrets.</li>
+        <li>Up to 20 tokens per installation. Each shows when it was last used, on which release, with what verdict.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Checking one, in this order</h4>
+      <ol class="small">
+        <li>No token, or it does not match: <strong>401</strong>. The comparison is constant-time.</li>
+        <li>Project or version missing: <strong>400</strong>.</li>
+        <li>Token limited to other projects: <strong>403</strong>.</li>
+        <li>No version with that name in the project: <strong>404</strong>.</li>
+        <li>Otherwise read as the creator and answer <strong>200</strong> Clear, <strong>409</strong> Hold, or <strong>423</strong> No-go. Errors are <strong>500</strong>.</li>
+      </ol>
+      <p class="small">Revoking deletes the secret, so the next call gets 401.</p>
+    </div>
+  </div>
+  <div class="box warn">
+    <p><strong>The legacy Default token.</strong> Before named tokens, the admin page had a single token. It is still honoured, so old pipelines keep working, but it was stored as plain text inside a Forge secret rather than as a hash. Revoking it and moving pipelines to named tokens removes the last stored plain-text secret.</p>
+  </div>
+  <p>
+    The web trigger URL itself is not secret: the token is. A token cannot change what the gate reads beyond its creator's permissions, and
+    project limits keep a leaked token for one team's pipeline from reading another team's releases.
+  </p>
+
+  <h2>8.5 Permissions inside Clearance</h2>
+  <table class="compact">
+    <thead><tr><th style="width:30%">Action</th><th>Who may do it</th></tr></thead>
+    <tbody>
+      <tr><td>Create or revoke CI tokens, write audit pages</td><td>Jira admins (global <code>ADMINISTER</code>).</td></tr>
+      <tr><td>Change project settings</td><td>Jira admins, or admins of that project (<code>ADMINISTER_PROJECTS</code>).</td></tr>
+      <tr><td>Waive a signal</td><td>The signal's named owner, always. Others depend on the project's policy: <strong>open</strong> (anyone; a non-owner leaves a dissent), <strong>owners</strong> (only the owner), or <strong>permission</strong> (people granted “Waive Clearance signals”).</td></tr>
+      <tr><td>Withdraw a waiver</td><td>The person who signed it, or the signal's owner.</td></tr>
+      <tr><td>Answer a waiver request</td><td>Only the owner it was asked of. Approving waives in the owner's own name.</td></tr>
+      <tr><td>Give or decline a sign-off</td><td>The person named on it. Anyone, if nobody is named. A decline needs a reason.</td></tr>
+      <tr><td>File a verdict</td><td>Anyone (<strong>open</strong>), or only people granted “File Clearance verdicts” (<strong>permission</strong>).</td></tr>
+      <tr><td>See anything</td><td>Only what the person can already see in Jira and Confluence, because every read is made as them.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The two custom permissions are real Jira project permissions, declared with <code>jira:projectPermission</code>. Admins grant them in the
+    project's permission scheme like any built-in permission, to users, groups, or project roles. Clearance asks Jira for them only when
+    a policy is set to <strong>permission</strong>.
+  </p>
+
+  <h2>8.6 Why there is no GitHub login</h2>
+  <p>
+    Clearance never needs to talk to GitHub. Pull requests and deployments reach Jira through the company's existing GitHub, GitLab, or
+    Bitbucket integration, and Clearance reads them from the Teamwork Graph as the person looking. The pipeline proves itself with a
+    Clearance token. A GitHub OAuth app would add a second login, outbound calls, and stored GitHub tokens without adding a fact Clearance
+    cannot already see. The GitHub Action uses the job's own <code>GITHUB_TOKEN</code> only to post the optional check on the pull request.
+  </p>
+
+  <h2>8.7 Local credentials for development</h2>
+  <table class="compact">
+    <thead><tr><th style="width:30%">Variable in <code>.env.local</code></th><th>Used by</th></tr></thead>
+    <tbody>
+      <tr><td><code>FORGE_EMAIL</code>, <code>FORGE_API_TOKEN</code></td><td>The Forge CLI, to deploy and install without an interactive login.</td></tr>
+      <tr><td><code>ATLASSIAN_SITE</code>, <code>ATLASSIAN_API_TOKEN</code></td><td>The seed script, which calls the REST APIs with email and API token (basic auth) to create sample data.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">
+    <code>.env*</code> files are ignored by git, and values are never printed in logs or in this guide. The website has no login at all: the sample
+    desk lets a visitor switch between the two sample companies, signs sample waivers with a typed name, and keeps everything in that browser's
+    local storage.
+  </p>
+</section>
+
+<!-- ===================================================================== PART 9 -->
+<section class="part">
+  <div class="part-label">Part 9</div>
+  <h1>Every flow, step by step</h1>
+  <div class="part-intro lead">
+    Twelve flows cover everything Clearance does. Each one ends in the same <code>load()</code> and <code>assess()</code> from Part 3.2.
+    The numbered arrows in the sequence diagrams are the order things happen in.
+  </div>
+
+  <h2>9.1 Opening the release desk</h2>
+  <figure class="tall">
+<pre class="mermaid" data-name="desk open">
+sequenceDiagram
+  actor U as Person
+  participant D as Desk screen
+  participant S as Resolver and service
+  participant K as Forge storage
+  participant J as Jira
+  participant C as Confluence
+  participant G as Teamwork Graph
+  U->>D: Opens Clearance in a project
+  D->>S: invoke listVersions
+  S->>J: Unreleased versions, as the person
+  D->>S: invoke getBrief for the chosen version
+  S->>K: Project settings
+  S->>J: Project, versions, work items in the version
+  S->>C: Pages labelled decision or freeze, with bodies
+  S->>J: Incidents from the last 540 days
+  S->>G: Goals, pull requests, deployments
+  S->>K: Release record, recently shipped records
+  S->>S: assess, pathToClear, changes since last look
+  S->>K: Digests, blocking set, publish fingerprint
+  S->>J: Published verdict as a project property, as the app
+  S-->>D: DeskView
+  D-->>U: Stamp, path to Clear, signals, history, sources
+</pre>
+    <figcaption>Figure 6. A desk read. Every Jira, Confluence, and graph read runs as the person, so they never see more than they could already open.</figcaption>
+  </figure>
+  <p>
+    The desk shows the stamp and headline first, then the path to Clear grouped by person, open signals grouped by effect (each with its
+    source link, owner, and next step), waived and lapsed signals, sign-offs, what changed since the last look, the release history, and a
+    <strong>Sources</strong> section listing every page read and every note about what was skipped. A <strong>See an example</strong> button
+    switches the desk to Northwind's sample data, and the desk offers it when a project has no unreleased versions, so a new installer
+    sees something useful at once.
+  </p>
+
+  <h2>9.2 What people do on the desk</h2>
+  <figure class="mid">
+<pre class="mermaid" data-name="ask the owner">
+sequenceDiagram
+  actor A as Rohan, release manager
+  participant D as Desk
+  participant K as Forge storage
+  participant J as Jira
+  actor O as Priya, freeze owner
+  A->>D: Ask Priya to waive the freeze, with a reason
+  D->>K: Pending request on the release record
+  D->>J: Comment on the work item, mentioning Priya, as Rohan
+  J-->>O: Jira notification
+  O->>D: Opens Waiting on you, approves with a note
+  D->>K: Waiver in Priya's name, request approved
+  D->>J: Comment mentioning Rohan, as Priya
+  D-->>A: Recomputed: Hold 51, no dissent
+</pre>
+    <figcaption>Figure 7. Asking the owner instead of waiving for them. The waiver ends up in the owner's own name, so no dissent is left.</figcaption>
+  </figure>
+  <table class="compact">
+    <thead><tr><th style="width:22%">Action</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Waive</td><td>Policy check, then a waiver with the reason and the signal's current effect and points. If the owner waives, their pending requests on it are marked approved. A non-owner's waiver leaves a dissent.</td></tr>
+      <tr><td>Withdraw</td><td>Removes the waiver. The signal counts again. The history keeps both events.</td></tr>
+      <tr><td>Ask the owner</td><td>A pending request plus a Jira comment mentioning the owner. Refused if the owner has no Jira account to notify.</td></tr>
+      <tr><td>Approve or decline</td><td>Only the asked owner. Approving waives in their name. Declining needs a reason. The asker is mentioned either way.</td></tr>
+      <tr><td>Sign off or decline</td><td>Only the named person. Recorded on the release, and the sign-off signal updates.</td></tr>
+      <tr><td>Ask for a sign-off</td><td>A comment mentioning the person, with the release date.</td></tr>
+      <tr><td>File the verdict</td><td>Policy check, then the verdict, score, and note on the record, a comment on the top blocker, and optionally a Confluence decision record page with signals, waivers, and sign-offs.</td></tr>
+    </tbody>
+  </table>
+  <p>Every action reloads the release, applies the change, recomputes, writes the record, and returns the new desk, so the screen is never out of step with storage.</p>
+
+  <h2>9.3 Waiting on you, and the releases page</h2>
+  <p>
+    The <strong>Clearance releases</strong> page (Apps menu) lists every unreleased version across up to 25 projects the person can see, each
+    row scored on demand. Above it, <strong>Waiting on you</strong> collects the waiver requests asked of the person, the sign-offs they are
+    named on (as a required role or as assignee of a labelled work item), and the requests they made with their answers. They can approve,
+    decline, or sign right there. <strong>Recently shipped</strong> shows the verdict each version had when it was released and any
+    incidents in its first week. The dashboard gadget is the compact version of the same list.
+  </p>
+
+  <h2>9.4 The deploy gate</h2>
+  <figure class="tall">
+<pre class="mermaid" data-name="deploy gate">
+sequenceDiagram
+  participant CI as CI pipeline
+  participant W as Web trigger, deployGate
+  participant K as Forge storage and secrets
+  participant S as gateCheck
+  participant J as Jira and Confluence
+  CI->>W: POST project, version, build, sha, url, with a Bearer token
+  W->>K: Hash the secret, compare with the stored hash
+  alt missing or wrong token
+    W-->>CI: 401
+  else project or version missing
+    W-->>CI: 400
+  else token limited to other projects
+    W-->>CI: 403
+  end
+  W->>S: Check as the token's creator
+  S->>J: The same reads as the desk, as the creator
+  S->>S: assess, pathToClear
+  opt Hold or No-go, with owner notices on
+    S->>K: Claim each blocker for today
+    S->>J: One comment mentioning the owners, as the app
+  end
+  opt Builds on
+    S->>J: A build on the version's work items, as the app
+  end
+  S->>K: Gate event on the history, token last used
+  W-->>CI: 200 Clear, 409 Hold, or 423 No-go, with the report
+</pre>
+    <figcaption>Figure 8. One gate check. The pipeline decides what to do with the status code: the GitHub Action fails the job on 409 and 423 by default.</figcaption>
+  </figure>
+  <p>
+    The report is JSON by default, or plain text with <code>format=text</code>: the verdict, <code>ship</code> (true only for Clear), score,
+    headline, CI state, up to 8 blockers with owner and next step, the path to Clear, who was told, and a one-line message. Inputs can be a
+    JSON body or query parameters: <code>project</code>, <code>version</code> (name or id), <code>pipeline</code>, <code>build</code>,
+    <code>sha</code>, <code>url</code>, and <code>repository</code>. Each owner is mentioned about the same blocker at most once a day: the
+    claim is a storage key per release, blocker, and day, written with <code>FAIL_IF_EXISTS</code>, so two concurrent checks cannot both comment.
+  </p>
+  <p>
+    As a Jira build, a check shows in the <strong>Development</strong> panel of the version's work items, blockers first, up to 100 items:
+    successful for Clear, failed otherwise, labelled with the verdict and score, and linked to the CI run. A rerun of the same CI build number
+    replaces its check instead of adding one.
+  </p>
+
+  <h2>9.5 Releasing in Jira</h2>
+  <figure class="mid">
+<pre class="mermaid" data-name="release trigger">
+sequenceDiagram
+  actor U as Person who clicks Release
+  participant J as Jira
+  participant T as Version trigger
+  participant K as Forge storage
+  U->>J: Releases 2.4 Filing week
+  J->>T: Version released, with the actor's account
+  T->>J: Load the release as the actor
+  T->>T: assess
+  T->>K: Shipped record: verdict, score, open signals, waivers, components
+  T->>K: Released event on the history
+  alt shipped at Hold or No-go
+    T->>J: Comment on the top blocker, against the verdict, as the app
+  end
+</pre>
+    <figcaption>Figure 9. The verdict at release. Clearance never blocks the Release button, it records what the release was shipped against.</figcaption>
+  </figure>
+  <p>
+    Unreleasing a version logs “Moved back to unreleased” and clears the shipped record, so Clearance judges it live again. A shipped release
+    blocks nothing in <code>clearanceBlocking()</code>, and Confluence banners stop counting it.
+  </p>
+</section>
+
+<section class="part">
+  <div class="part-label">Part 9, continued</div>
+  <h2 style="margin-top:0">9.6 The hourly check</h2>
+  <figure class="tall">
+<pre class="mermaid" data-name="hourly check">
+flowchart TB
+  A["Every hour: projects with the check on,&lt;br/&gt;up to 20"] --> C["Versions due within 14 days,&lt;br/&gt;or up to 7 days late"]
+  C --> D["Least recently checked first,&lt;br/&gt;up to 12 a run, 240 s budget"]
+  D --> E["load and assess, as the&lt;br/&gt;person who switched it on"]
+  E --> F{"Worse?"}
+  F -- "no, or first look" --> G["Save this look&lt;br/&gt;as the baseline"]
+  F -- "verdict dropped or&lt;br/&gt;a waiver lapsed" --> H{"Told today?"}
+  H -- "yes" --> G
+  H -- "no" --> I["One comment, as the app: watchers,&lt;br/&gt;new blockers' owners, lapsed signers"]
+  I --> L["Alerted event&lt;br/&gt;on the history"]
+  L --> G
+  G --> M["Keep JQL answers and the&lt;br/&gt;published verdict current"]
+</pre>
+    <figcaption>Figure 10. The hourly check reports changes, not states: a release that was already No-go yesterday does not alert again.</figcaption>
+  </figure>
+  <p>
+    Owners the deploy gate already told about a blocker today are named without a mention, so nobody gets two notifications for one problem.
+    If the comment fails, the claims are given back and the change is retried next hour. Each project's settings page shows the last run:
+    when, how many releases were checked, how many alerts went out, and any error.
+  </p>
+
+  <h2>9.7 The Confluence bridge: freeze block and banner</h2>
+  <p>
+    The Jira and Confluence installations cannot read each other's storage. So the Jira side <strong>publishes</strong> each release's
+    verdict, score, and how each Confluence page affects it to a Jira project property, <code>clearance-release-&lt;versionId&gt;</code>,
+    whenever it changes and at least every 12 hours. The Confluence side reads that property, which both installations can reach.
+  </p>
+  <figure class="tall">
+<pre class="mermaid" data-name="confluence bridge">
+sequenceDiagram
+  participant D as Desk, Jira install
+  participant P as Jira project property
+  actor A as Author in Confluence
+  participant M as Freeze block, Confluence install
+  actor V as Any page viewer
+  participant B as Freeze banner
+  D->>P: Publish verdict, score, page effects, as the app
+  A->>M: Adds a freeze block with dates, components, versions
+  M->>M: Label the page freeze, set the clearance-freeze property
+  M->>P: Releases inside the window and their published verdicts
+  M-->>A: Which releases this freeze holds
+  V->>B: Opens a page labelled freeze
+  B->>P: Published verdict, if fresh within 48 hours
+  alt stale, or this page not counted yet
+    B->>B: Work the release out directly, as the viewer
+  end
+  B-->>V: This freeze holds 4.0 Black Friday, No-go
+</pre>
+    <figcaption>Figure 11. Published verdicts include the desk's waivers. Working a release out directly sees a brand-new freeze page, but not the desk's waivers.</figcaption>
+  </figure>
+  <p>
+    The banner only appears on pages with the <code>clearance-freeze</code> content property, its display condition. Clearance keeps that
+    property in step with the <code>freeze</code> label: a label trigger adds or removes it, and on install or upgrade a backfill marks pages
+    labelled freeze earlier. The banner reads up to 3 freeze windows on a page and up to 6 releases per window.
+  </p>
+
+  <h2>9.8 <code>clearanceBlocking()</code> in JQL</h2>
+  <figure class="mid">
+<pre class="mermaid" data-name="jql function">
+sequenceDiagram
+  actor U as Person searching
+  participant J as Jira search
+  participant F as clearanceBlocking function
+  participant K as Forge storage
+  U->>J: issue in clearanceBlocking("PAY")
+  alt Jira has no stored answer for this call yet
+    J->>F: What does it stand for?
+    F->>K: Blocking sets of unshipped releases
+    F-->>J: id in (10012, 10015)
+  end
+  J-->>U: Matching work items the person may see
+  Note over F,J: When a blocking set moves, Clearance updates Jira's stored answers, as the app. The hourly schedule refreshes them too.
+</pre>
+    <figcaption>Figure 12. Saved filters, boards, and dashboards can use Clearance's verdicts like any other JQL.</figcaption>
+  </figure>
+  <p>
+    Forms: <code>issue in clearanceBlocking()</code> for every project, <code>clearanceBlocking("PAY")</code> for one project, and
+    <code>clearanceBlocking("PAY", "2.4 Filing week")</code> for one version, with <code>not in</code> for the opposite. It returns the work
+    items and incidents named on open no-go and hold signals, up to 1,000 ids. With nothing blocking it stands for <code>id = -1</code>, which
+    matches nothing.
+  </p>
+
+  <h2>9.9 After release</h2>
+  <p>
+    A release stays under watch for its first week (and one more day for Jira search to catch up). Whenever a desk read or the “Recently
+    shipped” list runs, incidents opened in that week on a component the release touched are added to its shipped record (up to 10), with an
+    “Incident after release” event: “Sev 2 on payment-gateway. Clearance keeps it on this release's record. Once it is resolved, it counts as a
+    past miss for later releases on the same components.” Later releases touching those components then carry a watch signal such as
+    “PAY-301 opened 2 days after 2.3 shipped”. Only incidents the reader's own search returned are shown, so nobody sees an incident from a
+    project they cannot open.
+  </p>
+
+  <h2>9.10 Rovo and MCP</h2>
+  <figure class="mid">
+<pre class="mermaid" data-name="rovo">
+sequenceDiagram
+  actor U as Person in Rovo chat
+  participant A as Clearance agent
+  participant T as get-clearance
+  participant R as record-clearance-decision
+  U->>A: Are we clear to ship PAY 2.4?
+  A->>T: project PAY, version 2.4 Filing week
+  T-->>A: No-go 31, signals, path to Clear, notes
+  A-->>U: The answer, with owners and next steps
+  U->>A: File it
+  A-->>U: Confirm filing No-go?
+  U->>A: Yes
+  A->>R: confirmVerdict nogo
+  R-->>A: Filed in the person's name, comment posted
+</pre>
+    <figcaption>Figure 13. The agent answers only from tool results and files only after the person confirms the engine's verdict.</figcaption>
+  </figure>
+  <table class="compact">
+    <thead><tr><th style="width:30%">Action (also an MCP tool)</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>list-unreleased-versions</code></td><td>The unreleased versions of a project, soonest first.</td></tr>
+      <tr><td><code>get-clearance</code></td><td>The verdict, score, headline, path to Clear, signals, waived and lapsed signals, the filed verdict, and notes.</td></tr>
+      <tr><td><code>explain-clearance-signal</code></td><td>One signal in full, by id or rule.</td></tr>
+      <tr><td><code>record-clearance-decision</code></td><td>Files the verdict. Without <code>confirmVerdict</code> it asks for confirmation. With a different verdict than the engine's, it refuses.</td></tr>
+      <tr><td><code>list-waiting-on-me</code></td><td>The person's waiting waiver requests and sign-offs, and the answers to their own requests.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The three skills are playbooks in <code>forge/skills</code>: <strong>assess-clearance</strong> (get the verdict and walk the path),
+    <strong>explain-hold</strong> (explain one signal and how waivers work), and <strong>record-clearance</strong> (confirm, then file). The agent's
+    prompt in <code>forge/prompts/agent.txt</code> says to answer only from tool results, to file only after confirmation, and to send waivers to the desk:
+    the agent can never waive.
+  </p>
+
+  <h2>9.11 The audit page</h2>
+  <p>
+    A Jira admin picks a date range (up to a year) and a Confluence space. Clearance writes one page, as the admin, from its release records: a
+    summary (releases shipped and how many against the verdict, waivers, withdrawals, filings, gate checks and how many stopped a build, incidents in a
+    release's first week), then tables of shipped releases, waivers, filed verdicts, and every event (the last 300). Days and times are UTC.
+  </p>
+
+  <h2>9.12 Setup checks</h2>
+  <p>
+    The admin page runs four checks so a new installer knows what is missing: unreleased fix versions exist, Confluence pages are labelled
+    decision or freeze, an <code>Incident</code> work type exists, and at least one CI token exists. Each check says what to do when it fails.
+  </p>
+</section>
+
+<!-- ===================================================================== PART 10 -->
+<section class="part">
+  <div class="part-label">Part 10</div>
+  <h1>Where data lives</h1>
+  <div class="part-intro lead">
+    Clearance has no separate database. Its records (waivers, sign-offs, filings, gate checks) live in <strong>Forge storage</strong>,
+    a managed key-value store Atlassian runs for each installation, with an encrypted area for secrets. Lookups by key and scans by
+    prefix are all it needs, so a database server would only add hosting, credentials, and outbound calls.
+  </div>
+
+  <h2>10.1 Forge storage keys</h2>
+  <table class="compact">
+    <thead><tr><th style="width:36%">Key</th><th>Holds</th><th style="width:15%">Lifetime</th></tr></thead>
+    <tbody>
+      <tr><td><code>clearance:&lt;project&gt;:&lt;version&gt;</code></td><td>The release record (Part 6.3): waivers, requests, sign-offs, the filed verdict, history, digests, shipped record, blocking set.</td><td>Kept</td></tr>
+      <tr><td><code>clearance-summary:&lt;project&gt;:&lt;version&gt;</code></td><td>The small slice cross-release views read (requests, sign-offs, shipped, blocking), so they never load full histories.</td><td>Kept</td></tr>
+      <tr><td><code>clearance-summaries-ready</code></td><td>Marks that summaries were built for records written before summaries existed.</td><td>Kept</td></tr>
+      <tr><td><code>clearance-settings:&lt;project&gt;</code></td><td>Project settings (Part 6.4).</td><td>Kept</td></tr>
+      <tr><td><code>clearance-watch:&lt;project&gt;:&lt;version&gt;</code></td><td>The hourly check's last look: verdict, score, blocking ids, lapsed ids.</td><td>30 days</td></tr>
+      <tr><td><code>clearance-watch-run:&lt;project&gt;</code></td><td>The project's last hourly run: when, checked, alerted, error.</td><td>Kept</td></tr>
+      <tr><td><code>clearance-told:&lt;project&gt;:&lt;version&gt;:&lt;day&gt;:&lt;hash&gt;</code></td><td>A claim that someone was told about one thing today, written only if absent.</td><td>3 days</td></tr>
+      <tr><td><code>clearance-gate-tokens</code></td><td>The token index: id, name, projects, creator, created. No secrets.</td><td>Kept</td></tr>
+      <tr><td><code>clearance-gate-used:&lt;id&gt;</code></td><td>When a token was last used, on which release, with what verdict.</td><td>Kept</td></tr>
+      <tr><td><code>clearance-gate-token:&lt;id&gt;</code> (secret)</td><td>The token record with the SHA-256 hash of its secret.</td><td>Until revoked</td></tr>
+      <tr><td><code>clearance-gate</code> (secret)</td><td>The legacy Default token, in plain text inside the encrypted secret store.</td><td>Until revoked</td></tr>
+    </tbody>
+  </table>
+  <p>
+    A release record keeps its last 200 history events. Views across releases see up to 2,000 records. All storage access goes
+    through <code>store.ts</code>, which fills in fields that records from older versions lack.
+  </p>
+
+  <h2>10.2 What Clearance leaves in Jira and Confluence</h2>
+  <div class="grid2">
+    <div class="card">
+      <h4>In Jira</h4>
+      <ul class="small">
+        <li>Comments: asks, answers, filings, sign-off requests, gate notices, hourly alerts, release comments.</li>
+        <li>Builds in the Development panel, one per pipeline and build number.</li>
+        <li>Project properties <code>clearance-release-&lt;versionId&gt;</code>: the published verdict for Confluence.</li>
+        <li>Stored answers (precomputations) for <code>clearanceBlocking()</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>In Confluence</h4>
+      <ul class="small">
+        <li>The <code>freeze</code> label on pages with a freeze block.</li>
+        <li>The <code>clearance-freeze</code> content property that switches the banner on.</li>
+        <li>Freeze block fields, saved by Confluence in the page body.</li>
+        <li>Decision record pages and audit pages.</li>
+      </ul>
+    </div>
+  </div>
+  <p>
+    The website stores nothing on a server. The sample desk keeps the visitor's waivers, filings, and messages in their browser's
+    <code>localStorage</code>, validated by <code>src/lib/persist.ts</code>, and offers a reset.
+  </p>
+</section>
+
+<!-- ===================================================================== PART 11 -->
+<section class="part">
+  <div class="part-label">Part 11</div>
+  <h1>The Forge manifest</h1>
+  <div class="part-intro lead">
+    <code>forge/manifest.yml</code> is the app's contract with Atlassian: every place it appears, every event it listens to, every function,
+    and every permission. 27 module entries, 12 functions, 5 resources.
+  </div>
+
+  <h2>11.1 Modules</h2>
+  <table class="compact">
+    <thead><tr><th style="width:27%">Module type</th><th style="width:25%">Key</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>jira:projectPage</code></td><td><code>clearance-project-page</code></td><td>The release desk, in every project's sidebar.</td></tr>
+      <tr><td><code>jira:issuePanel</code></td><td><code>clearance-issue-panel</code></td><td>The panel on every work item.</td></tr>
+      <tr><td><code>jira:globalPage</code></td><td><code>clearance-releases</code></td><td>Apps → Clearance releases: every release, Waiting on you, Recently shipped.</td></tr>
+      <tr><td><code>jira:dashboardGadget</code></td><td><code>clearance-gadget</code></td><td>The releases list on a dashboard.</td></tr>
+      <tr><td><code>jira:adminPage</code></td><td><code>clearance-admin</code></td><td>CI tokens, setup checks, the audit page.</td></tr>
+      <tr><td><code>jira:projectSettingsPage</code></td><td><code>clearance-project-settings</code></td><td>Per-project settings.</td></tr>
+      <tr><td><code>jira:jqlFunction</code></td><td><code>clearance-blocking</code></td><td><code>clearanceBlocking()</code>, with <code>in</code> and <code>not in</code>, optional project and version arguments.</td></tr>
+      <tr><td><code>jira:projectPermission</code> (2)</td><td><code>waive-signals</code>, <code>file-verdicts</code></td><td>The two Clearance permissions in permission schemes.</td></tr>
+      <tr><td><code>devops:buildInfoProvider</code></td><td><code>clearance-builds</code></td><td>Lets the gate send builds. Its <code>homeUrl</code> is still a placeholder.</td></tr>
+      <tr><td><code>macro</code></td><td><code>clearance-freeze</code></td><td>The Confluence freeze block, with a configuration form.</td></tr>
+      <tr><td><code>confluence:pageBanner</code></td><td><code>clearance-freeze-banner</code></td><td>The banner, shown where the <code>clearance-freeze</code> content property exists.</td></tr>
+      <tr><td><code>webtrigger</code></td><td><code>deploy-gate</code></td><td>The deploy gate: URL format v2, computed (dynamic) responses.</td></tr>
+      <tr><td><code>trigger</code> (3)</td><td><code>version-shipped</code>, <code>freeze-label</code>, <code>app-lifecycle</code></td><td>Version released or unreleased. Label added or removed. App installed or upgraded.</td></tr>
+      <tr><td><code>scheduledTrigger</code></td><td><code>release-watch</code></td><td>Hourly: the release check, and refreshing JQL answers.</td></tr>
+      <tr><td><code>action</code> (5)</td><td>Part 9.10</td><td>Rovo actions, also exposed as MCP tools.</td></tr>
+      <tr><td><code>rovo:skill</code> (3), <code>rovo:agent</code>, <code>rovo:mcp</code></td><td><code>clearance-agent</code>, <code>clearance-mcp</code></td><td>The playbooks, the agent with four conversation starters, and the MCP server.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>11.2 Functions and resources</h2>
+  <table class="compact">
+    <thead><tr><th style="width:27%">Function</th><th style="width:32%">Handler</th><th>Called by</th></tr></thead>
+    <tbody>
+      <tr><td><code>resolver</code></td><td><code>index.handler</code></td><td>Every screen: 24 named resolver functions.</td></tr>
+      <tr><td><code>deploy-gate-fn</code></td><td><code>index.deployGate</code></td><td>The web trigger.</td></tr>
+      <tr><td><code>version-event-fn</code></td><td><code>index.onVersionEvent</code></td><td>Version released or unreleased.</td></tr>
+      <tr><td><code>release-watch-fn</code></td><td><code>index.onSchedule</code></td><td>The hourly schedule. 300 second timeout.</td></tr>
+      <tr><td><code>jql-blocking-fn</code></td><td><code>index.clearanceBlocking</code></td><td>Jira, for the JQL function.</td></tr>
+      <tr><td><code>freeze-label-fn</code>, <code>lifecycle-fn</code></td><td><code>index.onFreezeLabel</code>, <code>index.onLifecycle</code></td><td>Label events. Install and upgrade (Confluence only).</td></tr>
+      <tr><td>5 action functions</td><td><code>getClearance</code>, <code>explainClearanceSignal</code>, <code>listUnreleasedVersions</code>, <code>recordClearanceDecision</code>, <code>listWaitingOnMe</code></td><td>Rovo and MCP.</td></tr>
+    </tbody>
+  </table>
+  <p class="small">
+    Resolver functions: listVersions, getBrief, getIssueBrief, waiveSignal, withdrawWaiver, requestWaiver, decideRequest, signOff,
+    askForSignOff, fileDecision, listReleases, getQueue, getShipped, rowVerdict, getSettings, saveSettings, getGate, createGateToken,
+    revokeGateToken, writeAudit, health, listSpaces, freezeImpact, freezeBanner. Resources: <code>main</code> (all Jira screens),
+    <code>macro</code>, <code>banner</code>, <code>assets</code> (icons), and <code>agent-prompt</code>.
+  </p>
+
+  <h2>11.3 Upgrades and consent</h2>
+  <p>
+    Adding a scope, or certain module changes, makes a <strong>major</strong> version. Existing installations keep running the old version
+    until an admin approves the new permissions (<code>forge install --upgrade</code> or the prompt in the site's app settings). Other changes
+    are minor and roll out to installations automatically. Development went 3.3.0 → 4.0.0 → 4.2.0 → 4.4.0 → 5.0.0, production 2.2.0 → 3.0.0 → 3.1.0.
+    Moving production to 5.0.0 will ask its admins to approve the new scopes, among them <code>manage:jira-project</code>, which exists only so
+    the Jira side can publish verdicts for Confluence.
+  </p>
+</section>
+
+<!-- ===================================================================== PART 12 -->
+<section class="part">
+  <div class="part-label">Part 12</div>
+  <h1>The deploy gate in CI/CD</h1>
+  <div class="part-intro lead">
+    How a pipeline asks Clearance before it deploys, what it gets back, and the ready-made steps for each CI system.
+  </div>
+
+  <figure class="short">
+<pre class="mermaid" data-name="pipeline">
+flowchart LR
+  A["Push or merge"] --> B["Build"] --> C["Tests"] --> D{"Ask Clearance"}
+  D -- "200 Clear" --> E["Deploy"]
+  D -- "409 Hold" --> F["Stop, unless fail-on is nogo"]
+  D -- "423 No-go" --> G["Stop"]
+  D -. "owners mentioned in Jira, build shown on the work items" .-> H["Jira"]
+</pre>
+    <figcaption>Figure 14. The gate is one step between tests and deploy. Green tests are necessary, the company's clearance decides.</figcaption>
+  </figure>
+
+  <h2>12.1 Answers</h2>
+  <table class="compact">
+    <thead><tr><th style="width:12%">Status</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><strong>200</strong></td><td>Clear. Ship it.</td></tr>
+      <tr><td><strong>409</strong></td><td>Hold. Something is still open or unwaived.</td></tr>
+      <tr><td><strong>423</strong></td><td>No-go. Do not ship.</td></tr>
+      <tr><td><strong>400</strong></td><td>The project or version is missing.</td></tr>
+      <tr><td><strong>401</strong></td><td>The token is missing, wrong, or revoked.</td></tr>
+      <tr><td><strong>403</strong></td><td>The token does not cover that project.</td></tr>
+      <tr><td><strong>404</strong></td><td>No version with that name in the project.</td></tr>
+      <tr><td><strong>500</strong></td><td>Clearance could not read Jira. Try again, or check the desk.</td></tr>
+    </tbody>
+  </table>
+  <pre class="code">curl -sS -X POST "$CLEARANCE_URL" \
+  -H "Authorization: Bearer $CLEARANCE_TOKEN" -H "Content-Type: application/json" \
+  -d '{"project":"PAY","version":"2.4 Filing week","build":"7712","pipeline":"payments-release"}'
+
+# 423, with the body (six of the seven blockers left out):
+{ "verdict": "nogo", "ship": false, "score": 31, "project": "PAY", "version": "2.4 Filing week", "ci": "green",
+  "headline": "CI on payments-release is green. An accepted freeze says not to ship 2.4 Filing week.",
+  "blocking": [ { "effect": "nogo", "title": "Accepted freeze covers this release", "owner": "Priya Shah",
+                  "next": "Move PAY-214, PAY-230 out of 2.4 Filing week, or ask Priya Shah to waive this freeze in writing." }, … ],
+  "more": 0, "path": "7 things, 5 people. Done, it projects to Clear at 93.",
+  "message": "Clearance: no-go. Do not ship this build.", "pipeline": "payments-release", "build": "7712" }</pre>
+
+  <h2>12.2 The GitHub Action</h2>
+  <p>
+    <code>ci/github-action</code> is a dependency-free JavaScript action (Node 24). You copy its three files into
+    <code>.github/actions/clearance</code>, or download them from the website's docs. It sends the project, version, run number, workflow name,
+    head commit (the pull request head on pull request events), run URL, and repository URL. It retries once after 3 seconds on a network error
+    or a 5xx answer, with a 60 second timeout.
+  </p>
+  <table class="compact">
+    <thead><tr><th style="width:24%">Input</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>url</code>, <code>token</code></td><td>The gate URL and the CI token, from repository secrets. Required.</td></tr>
+      <tr><td><code>project</code>, <code>version</code></td><td>The Jira project key and the name of the version this build ships in. Required.</td></tr>
+      <tr><td><code>fail-on</code></td><td><code>hold</code> (default) fails on Hold or No-go, <code>nogo</code> only on No-go, <code>never</code> only reports.</td></tr>
+      <tr><td><code>on-error</code></td><td><code>fail</code> (default) or <code>pass</code> when Clearance cannot be reached. A wrong token or version always fails.</td></tr>
+      <tr><td><code>check</code>, <code>github-token</code></td><td><code>true</code> also posts a “Clearance” check run on the commit, shown on the pull request. Needs <code>permissions: checks: write</code>.</td></tr>
+      <tr><td><code>build</code>, <code>pipeline</code></td><td>What the desk records. Default to the run number and workflow name.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Outputs: <code>verdict</code>, <code>score</code>, <code>ship</code>, and <code>status</code>, for later steps. The job log shows the brief, the job
+    summary gets a table of blockers with owners, and each blocker becomes an error or warning annotation on the run.
+  </p>
+
+  <h2>12.3 Other CI systems</h2>
+  <table class="compact">
+    <thead><tr><th style="width:22%">System</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>GitLab CI</td><td>A <code>clearance</code> job in the test stage with the curl image, sending pipeline id, project path, commit, pipeline URL, and project URL. Secrets as masked CI/CD variables.</td></tr>
+      <tr><td>Bitbucket Pipelines</td><td>An “Ask Clearance” step before deploy, with build number, repo slug, commit, and links. Secured repository variables.</td></tr>
+      <tr><td>Jenkins</td><td>An “Ask Clearance” stage using Secret text credentials <code>clearance-url</code> and <code>clearance-token</code>, failing unless the status is 200.</td></tr>
+      <tr><td>Any shell</td><td>The same <code>curl</code>, testing <code>"$code" = 200</code>, or <code>!= 423</code> to let a Hold through.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">All snippets are generated by <code>forge/src/engine/ci.ts</code>, shown in the website docs and on the Clearance admin page, and checked by <code>ci/snippets.test.mjs</code>.</p>
+</section>
+
+<!-- ===================================================================== PART 13 -->
+<section class="part">
+  <div class="part-label">Part 13</div>
+  <h1>The website</h1>
+  <div class="part-intro lead">
+    A Next.js site that explains Clearance and lets anyone try it without an Atlassian site. It imports the real engine from
+    <code>forge/src/engine</code>, so its verdicts are the app's verdicts.
+  </div>
+
+  <figure>
+    <img class="shot" src="img/desk.png" alt="Clearance sample desk">
+    <figcaption>Figure 15. The sample desk at localhost:4317: the versions on the left, the brief in the middle, and the chat panel on the right, which can be closed.</figcaption>
+  </figure>
+
+  <table class="compact">
+    <thead><tr><th style="width:22%">Route</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>/</code></td><td>The landing page, “The release desk for Jira teams”. The hero shows a CI run stopped at its Ask Clearance step, then come the deploy gate (with the GitHub, GitLab, Bitbucket, Jenkins, and Jira logos), the sample desk, the scoring rules, where Clearance works (Jira, Confluence, Rovo, CI), and the questions people ask. Every verdict and score on it, Cartwheel 4.0 included, is computed by the engine at build time, so the page cannot drift from the rules.</td></tr>
+      <tr><td><code>/desk</code></td><td>The sample desk: pick Northwind or Cartwheel, open a release, tick off the path to Clear, waive (signed with a typed name), file, and ask the chat panel questions. The panel is labelled “Sample answers”: its answers come from <code>engine/agent.ts</code>, which matches the question to a fixed set of answers written from the brief. It is not Rovo and calls no model; in Jira the same questions go to the real Rovo agent (Part 9.10). Closing the panel widens the brief. Everything is saved in the browser.</td></tr>
+      <tr><td><code>/docs</code></td><td>Install, setup, the signal table, the deploy gate with snippets and action downloads, JQL, permissions, audit, limits.</td></tr>
+      <tr><td><code>/privacy</code></td><td>What Clearance reads, as whom, what it stores, and what it writes.</td></tr>
+      <tr><td><code>/ci/github-action/[file]</code></td><td>Static downloads of <code>action.yml</code>, <code>index.mjs</code>, and <code>main.mjs</code>, built from <code>ci/github-action</code>.</td></tr>
+      <tr><td><code>opengraph-image</code>, <code>icon.svg</code></td><td>The social card, drawn in code, and the favicon, the Clearance arc as an SVG file.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Two environment variables matter when it is hosted: <code>NEXT_PUBLIC_SITE_URL</code> sets the address used in social cards and metadata
+    (default <code>http://localhost:4317</code>), and <code>NEXT_PUBLIC_INSTALL_URL</code> points the “Add Clearance to Jira” buttons at the app's
+    install link. Until that is set, they open the install section of the docs.
+  </p>
+
+  <h2>13.1 Design</h2>
+  <p>
+    The landing page and the sample desk are one product in one design, redesigned between 27 November and 2 December. It is dark:
+    background <code>#0a0d14</code>, raised surfaces <code>#131824</code>, ink <code>#e9edf3</code>, and harbor blue <code>#5ab9fc</code> as
+    the one accent, with three verdict colours, No-go <code>#f07167</code>, Hold <code>#e9b44c</code>, and Clear <code>#4cc38a</code>. All
+    text is Google Sans, with Google Sans Code for figures and code. Lines are hairlines of the ink at 9 to 15%, corners are 6px, and the
+    desk's 13px text, 24px controls, chips, avatars, and chat are measured off the product screens drawn on the landing page.
+  </p>
+  <ul>
+    <li><strong>Statuses are Medusa UI badges:</strong> the word on its tag colour, with no border and no dot, on the desk and on the landing page's screens alike.</li>
+    <li><strong>Tools are shown by their own logos</strong> in small neutral tiles, such as GitHub, GitLab, Bitbucket, Jenkins, and Jira beside the deploy gate.</li>
+    <li><strong>Dense, not padded:</strong> sections are as tall as their content, cards are short, and the navigation fades into the page with a gradient instead of a rule.</li>
+    <li><strong>Motion is quiet:</strong> the hero enters once, cards lift on hover, buttons step and press.</li>
+  </ul>
+
+  <figure class="stack">
+    <img class="shot" src="img/landing.png" alt="Clearance landing page">
+    <img class="shot" src="img/docs.png" alt="Clearance docs page">
+    <figcaption>Figure 16. The landing page, with the Cartwheel 4.0 verdict computed by the engine (top), and the docs (bottom).</figcaption>
+  </figure>
+</section>
+
+<!-- ===================================================================== PART 14 -->
+<section class="part">
+  <div class="part-label">Part 14</div>
+  <h1>How we build, test, and ship</h1>
+  <div class="part-intro lead">
+    The development pipeline, from an edit on your Mac to a version running in a customer's Jira.
+  </div>
+
+  <figure>
+    <div class="pipe">
+      <div class="pipe-label">On this Mac, then development</div>
+      <div class="pipe-row">
+        <span>Edit code<small>engine, app, site</small></span><i>→</i>
+        <span>npm test<small>147 tests</small></span><i>→</i>
+        <span>Typecheck<small>and ESLint</small></span><i>→</i>
+        <span>forge lint<small>manifest, scopes</small></span><i>→</i>
+        <span>forge deploy<small>development</small></span><i>→</i>
+        <span>forge install<small>--upgrade, if major</small></span>
+      </div>
+      <div class="pipe-label">On adarsh05, then production</div>
+      <div class="pipe-row">
+        <span class="half">Check on adarsh05<small>real data yes, screens not yet</small></span><i>→</i>
+        <span class="wait">forge deploy<small>production</small></span><i>→</i>
+        <span class="wait">Upgrade production<small>admins approve scopes</small></span><i>→</i>
+        <span class="wait">Share the install link<small>developer console</small></span>
+      </div>
+    </div>
+    <figcaption>Figure 17. The delivery pipeline. Solid green steps are done for 5.0.0, the check on adarsh05 is half done (Part 16), and the dashed steps wait for your go-ahead.</figcaption>
+  </figure>
+
+  <h2>14.1 Local checks</h2>
+  <pre class="code">npm install &amp;&amp; (cd forge &amp;&amp; npm install)    # once
+npm run dev                                 # website on http://localhost:4317
+npm test                                    # 147 tests in 18 files
+npm run lint                                # ESLint for the website and engine
+npx tsc --noEmit                            # website types
+(cd forge &amp;&amp; npm run typecheck)             # Forge app types
+(cd forge &amp;&amp; forge lint)                    # manifest, scopes, and API use</pre>
+
+  <h2>14.2 The tests</h2>
+  <p>
+    Tests run with Node's built-in runner through <code>tsx</code>, so TypeScript runs without a build step. They test pure functions with
+    fixed inputs and no network: 15 engine files, the website's persistence, the GitHub Action's behaviour (inputs, retries, outputs, fail-on and
+    on-error, annotations, check runs), and every CI snippet. The Cartwheel and Northwind fixtures pin the worked examples in Part 7: if a rule
+    changes a sample verdict, a test fails. What the tests cannot cover is Atlassian itself: real permissions, real events, and real rendering.
+    That is what the local harness and the live checks are for.
+  </p>
+
+  <h2>14.3 Deploying and installing</h2>
+  <pre class="code">cd forge
+# Add --approve MAJOR_VERSION_RULE when the scopes change (a major version).
+forge deploy -e development --non-interactive
+forge install list                          # which version each installation runs
+forge install --upgrade -e development --site adarsh05.atlassian.net --product jira
+forge install --upgrade -e development --site adarsh05.atlassian.net --product confluence
+forge logs -e development --since 15m       # recent function logs
+forge webtrigger list                       # the gate URL; keep it out of chat and docs
+
+# When you decide: deploy production, then upgrade both production installs.
+forge deploy -e production</pre>
+  <p>
+    The CLI signs in with <code>FORGE_EMAIL</code> and <code>FORGE_API_TOKEN</code> from <code>.env.local</code>. A deploy bundles and uploads
+    the functions and screens, and creates the new app version, which Atlassian hosts. Nothing runs on your Mac in production.
+  </p>
+
+  <h2>14.4 Seeding a site, and the local harness</h2>
+  <p>
+    <code>node --env-file=.env.local scripts/seed-site.mjs</code> creates both sample companies on a real site: projects, components,
+    versions, work items with priorities, labels, and links, incidents, and Confluence spaces with decision and freeze pages (Cartwheel's
+    with a real freeze block bound to the chosen environment). It reuses what exists, so re-running is safe. Jira cannot backdate
+    <code>created</code>, so new open work reads as late work for its first 48 hours.
+  </p>
+  <p>
+    During development a local harness ran <code>service.ts</code> against adarsh05 with a stand-in for <code>@forge/api</code> that uses
+    basic auth, plus a read-only mode that refuses every write. It tested the gate notice, “already told” on a second call, the hourly
+    check from baseline through a simulated drop to one comment and back to quiet, and storage outage paths, all on real data. It lives in
+    <code>/tmp/clearance-run</code>, outside the repository, so it is lost on a restart (Part 17).
+  </p>
+</section>
+
+<!-- ===================================================================== PART 15 -->
+<section class="part">
+  <div class="part-label">Part 15</div>
+  <h1>How it was built</h1>
+  <div class="part-intro lead">
+    From a prototype to the version running on adarsh05 today, in the order it happened. Each round ended with tests passing, a deploy to
+    development, and a check against your site.
+  </div>
+
+  <table class="timeline">
+    <thead><tr><th style="width:12%">When</th><th style="width:19%">Round</th><th>What it added</th><th style="width:15%">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Before 17 Nov</td><td><strong>The prototype</strong></td><td>The scoring engine with the Northwind fixtures, the Forge app's release desk, and the first website.</td><td>30 tests</td></tr>
+      <tr><td>17 Nov</td><td><strong>On a real site</strong></td><td>Registered the Forge app, deployed to development on adarsh05, seeded Northwind into Jira and Confluence. Decisions are now credited to the person a page names (“Owner:”, “owned by”), so Priya Shah owns the filing-week freeze.</td><td>PAY 2.4 reads No-go 31 on real data. 32 tests</td></tr>
+      <tr><td>18 Nov</td><td><strong>The whole product</strong> (“do it all”)</td><td>Signed waivers that lapse, asking the owner, sign-offs, Path to Clear, the deploy gate, the Confluence freeze block, the decision record, what changed since the last filing, the releases page, gadget, and admin page, the Rovo agent, Cartwheel Commerce as a second company, and the website's landing, desk, docs, and privacy pages. First production deploy.</td><td>62 tests</td></tr>
+      <tr><td>19 Nov</td><td><strong>For a real customer</strong></td><td>Project settings for who may waive and what counts as late scope. Asking only people with a Jira account. A partial read holds instead of passing. An empty project explains what to do, with the example kept to one side.</td><td>Dev 3.3.0, prod 2.2.0</td></tr>
+      <tr><td>19 Nov</td><td><strong>The gate as company context</strong></td><td>The gate answers with the score, each blocker with its owner and next step, and the path to Clear, and logs the check against the build number.</td><td>Dev 4.0.0, prod 3.0.0</td></tr>
+      <tr><td>24 Nov</td><td><strong>Waiting on you, and the verdict at release</strong></td><td>A queue of the requests and sign-offs that name you, on the releases page, the work item, and in Rovo. The verdict recorded when a version is released, with a comment if it shipped against it. Jira admins may edit settings.</td><td>Dev 4.2.0, prod 3.1.0. 74 tests</td></tr>
+      <tr><td>25 Nov</td><td><strong>Alerts and CI</strong></td><td>The hourly check that comments when a release gets worse. The gate tells owners once a day. Plain-text answers. The GitHub Action and the GitLab, Bitbucket, and Jenkins steps.</td><td>Dev 4.4.0</td></tr>
+      <tr><td>25–26 Nov</td><td><strong>Native to Atlassian</strong></td><td>Incidents from other projects, gate checks as Jira builds, the two Clearance permissions, <code>clearanceBlocking()</code>, the freeze banner and the bridge behind it, incidents after release, named CI tokens limited to projects, and audit pages.</td><td>Dev 5.0.0, prod stays 3.1.0. 147 tests</td></tr>
+      <tr><td>27 Nov</td><td><strong>This guide</strong></td><td>No code changes.</td><td></td></tr>
+      <tr><td>27 Nov – 2 Dec</td><td><strong>The website redesign</strong></td><td>The website only; the Forge app and the engine are unchanged. A dark design in one system for the landing page and the sample desk, Google Sans throughout, Medusa UI badges in place of dotted chips, brand logos for GitHub, GitLab, Bitbucket, Jenkins, and Jira, a denser landing page, and a chat panel on the desk that closes and gives its space back to the brief.</td><td>147 tests</td></tr>
+      <tr><td>3 Dec</td><td><strong>This guide, updated</strong></td><td>Parts 4, 5, 13, 15, 16, and 17 brought up to date with the website.</td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Decisions along the way</h3>
+  <table class="compact timeline">
+    <tbody>
+      <tr><td>19 Nov</td><td><strong>Product, not demo.</strong> You asked for software for end users, with the judges' demo later. Sample data moved behind “See an example”, settings got real policies, and every limit became a visible Hold instead of a silent guess.</td></tr>
+      <tr><td>19 Nov</td><td><strong>Any team on Jira.</strong> Clearance works for any team that tracks releases as Jira fix versions, whatever they build. CI can be GitHub, GitLab, Bitbucket, Jenkins, or a shell script, because the gate is plain HTTPS.</td></tr>
+      <tr><td>19 Nov</td><td><strong>Storage stays in Forge.</strong> Forge storage is the log for waivers, sign-offs, filings, and gate checks. Jira and Confluence stay the source of the work.</td></tr>
+      <tr><td>25 Nov</td><td><strong>No GitHub login.</strong> CI asks the gate with a token, and pull requests and deployments already reach Clearance through Teamwork Graph.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================================== PART 16 -->
+<section class="part">
+  <div class="part-label">Part 16</div>
+  <h1>Where things stand</h1>
+  <div class="part-intro lead">
+    Everything is built and tested. Development runs 5.0.0 on adarsh05, production runs 3.1.0, and both are installed in Jira and
+    Confluence there. The gap is the last column: much of 5.0.0 has been proven on your real data, but nobody has seen its Jira screens in a browser yet.
+  </div>
+
+  <table class="compact status">
+    <thead><tr><th style="width:27%">Feature</th><th style="width:9%">Dev 5.0.0</th><th style="width:9%">Prod 3.1.0</th><th>Seen working on adarsh05</th></tr></thead>
+    <tbody>
+      <tr><td>Verdict, brief, signals, Path to Clear</td><td class="yes">Yes</td><td class="yes">Yes</td><td>The app's reads of real data give the expected verdicts (PAY 2.4 No-go 31 on 17 Nov, CART 4.0 No-go 14 on 19 Nov). Screens not yet seen.</td></tr>
+      <tr><td>Waivers, lapses, dissent</td><td class="yes">Yes</td><td class="yes">Yes</td><td>On real data (17 Nov): Priya's waiver gave Hold 51, Rohan's gave 48 and a dissent. Screens not yet seen.</td></tr>
+      <tr><td>Asking the owner, Waiting on you</td><td class="yes">Yes</td><td class="yes">Yes</td><td>Queue logic on real data. Screens not yet seen.</td></tr>
+      <tr><td>Sign-offs, filing, decision record</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="not">Not yet.</td></tr>
+      <tr><td>Verdict at release</td><td class="yes">Yes</td><td class="yes">Yes</td><td>Yes, live on 4.2.0: a test version was released and Clearance commented on CART-14.</td></tr>
+      <tr><td>Deploy gate</td><td class="yes">Yes</td><td class="yes">Yes</td><td>Both gates refuse a call with no token (401). A real answer needs a token, so no 200, 409, or 423 yet.</td></tr>
+      <tr><td>The gate tells owners</td><td class="yes">Yes</td><td class="no">No</td><td>Harness: one notice on CART-1, second call skipped.</td></tr>
+      <tr><td>Hourly alerts</td><td class="yes">Yes</td><td class="no">No</td><td>Harness: baseline, simulated drop, one comment on CART-7, then quiet. Not switched on in settings yet.</td></tr>
+      <tr><td>Incidents from other projects</td><td class="yes">Yes</td><td class="no">No</td><td>Harness: CART picks up PAY's incidents.</td></tr>
+      <tr><td>Gate checks as Jira builds</td><td class="yes">Yes</td><td class="no">No</td><td class="not">Not yet. Needs a gate call with a token.</td></tr>
+      <tr><td>Clearance permissions</td><td class="yes">Yes</td><td class="no">No</td><td>Registered, and Jira answers checks for them. Not yet seen enforced on screen.</td></tr>
+      <tr><td><code>clearanceBlocking()</code></td><td class="yes">Yes</td><td class="no">No</td><td>Jira calls the function. Harness answer: CART's five blockers. Empty until someone opens a desk.</td></tr>
+      <tr><td>Freeze block, banner, bridge</td><td class="yes">Yes</td><td>Block only</td><td>The upgrade marked both freeze pages. Banner text right on real data. Banner not yet seen.</td></tr>
+      <tr><td>Incidents after release</td><td class="yes">Yes</td><td class="no">No</td><td>Harness: CART-13 matched.</td></tr>
+      <tr><td>Named CI tokens, 403, Last used</td><td class="yes">Yes</td><td class="no">No</td><td class="not">Not yet.</td></tr>
+      <tr><td>Audit page</td><td class="yes">Yes</td><td class="no">No</td><td class="not">Not yet.</td></tr>
+      <tr><td>Rovo agent, actions, MCP</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="not">Not yet seen in Rovo chat.</td></tr>
+      <tr><td>GitHub Action and CI steps</td><td colspan="2">Repository files</td><td>Tested in Node. Not yet run in a real GitHub workflow.</td></tr>
+      <tr><td>Website</td><td colspan="2">Not hosted</td><td>Runs on localhost:4317, redesigned 27 Nov – 2 Dec (Part 13).</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">
+    “Harness” means the app's own code ran on this Mac against adarsh05's real Jira and Confluence data, with storage in memory and every write
+    refused unless the test needed it. It proves the logic on real data. It does not prove the deployed screens, events, or impersonated reads.
+  </p>
+
+  <div class="keep">
+  <h2>16.1 The checks that need you</h2>
+  <p>The Cursor browser is not signed in to Atlassian, and signing in is yours to do. About 15 minutes in Jira and Confluence, using the Clearance entries labelled Development:</p>
+  <div class="steps">
+    <div class="step"><b>1</b><div><strong>Open the CART release desk.</strong> Then search <code>issue in clearanceBlocking("CART")</code>. It should list CART-1, 3, 4, 5, and 6.</div></div>
+    <div class="step"><b>2</b><div><strong>Open the Black Friday freeze page.</strong> The banner should say the freeze is blocking CART 4.0 Black Friday (No-go).</div></div>
+    <div class="step"><b>3</b><div><strong>Create a CART-only token</strong> in Settings → Apps → Clearance and run the curl shown there. Expect 423, a failed build on the 4.0 work items, “Last used” filled in, and 403 for PAY.</div></div>
+    <div class="step"><b>4</b><div><strong>Write an audit page</strong> for November from the same page.</div></div>
+    <div class="step"><b>5</b><div><strong>Walk the rest:</strong> the work-item panel, the releases page, project settings (switch alerts on), a waiver, a filing, and a question to the Clearance agent in Rovo.</div></div>
+  </div>
+  </div>
+</section>
+
+<!-- ===================================================================== PART 17 -->
+<section class="part">
+  <div class="part-label">Part 17</div>
+  <h1>Do we need further development?</h1>
+  <div class="part-intro lead">
+    Yes, but not more features. The features are complete for the submission. What remains is proving them live, fixing one real
+    limitation, the steps that make Clearance installable by others, and housekeeping. The tables are in the order I would do the work.
+    Nothing here is started until you say so.
+  </div>
+
+  <h2>17.1 Must do before submitting</h2>
+  <table class="compact todo">
+    <thead><tr><th style="width:28%">Item</th><th>Why</th><th style="width:12%">Who, effort</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Run the live checks</strong> (Part 16.1)</td><td>Nobody has seen 5.0.0's screens, the banner, builds, named tokens, or the audit page working. The deploy gate has never been called with a real token, so its reads as the token's creator are unproven.</td><td>You, 15 min</td></tr>
+      <tr><td><strong>Fix the 20-item Teamwork Graph cap</strong></td><td>Clearance looks up goals, pull requests, and deployments for at most 20 work items, then calls the read incomplete. So any version with more than 20 work items gets a Hold 8 “incomplete read” and can never be Clear unless someone waives it. Most real releases are bigger than that. Also, when Teamwork Graph does not answer at all, the read counts as complete, which is inconsistent.</td><td>Code, half a day</td></tr>
+      <tr><td><strong>Turn on sharing and get the install link</strong></td><td>Judges and customers install production through the link from the developer console. It goes into the website's <code>NEXT_PUBLIC_INSTALL_URL</code> and the Devpost entry.</td><td>You, 10 min</td></tr>
+      <tr><td><strong>Deploy production 5.0.0</strong></td><td>Production is two rounds behind. Admins will be asked to approve the new permissions.</td><td>Code, after the checks</td></tr>
+      <tr><td><strong>Host the website</strong></td><td>Set <code>NEXT_PUBLIC_SITE_URL</code> and <code>NEXT_PUBLIC_INSTALL_URL</code>, and replace the build provider's placeholder <code>homeUrl</code> with the site's address (a minor version).</td><td>Both, 1 hour</td></tr>
+      <tr><td><strong>Re-date the sample releases</strong></td><td>PAY 2.4, PAY 2.3.1, CART 3.9.2, and CART 4.0 are already past their dates, and PAY 2.5 and CART 4.1 will be by mid-December. Before recording, move the seeded dates forward so the live desks show future releases. The website's samples use fixed data and need no change.</td><td>Code, 1 hour</td></tr>
+      <tr><td><strong>Video and Devpost</strong></td><td><code>docs/devpost.md</code> is current. <code>docs/video-script.md</code>, which it points to, does not exist yet.</td><td>Both, later</td></tr>
+    </tbody>
+  </table>
+
+  <h2>17.2 Should do</h2>
+  <table class="compact todo">
+    <thead><tr><th style="width:28%">Item</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Time zone in comments</strong></td><td><code>formatTimestamp</code> in <code>engine/format.ts</code> always writes Indian time (“IST”). A customer in Berlin would see IST in every comment. Write UTC, as the audit page already does.</td></tr>
+      <tr><td><strong>Revoke the Default token</strong></td><td>It predates named tokens and is the only one kept in plain text (inside the encrypted secret store). Replace it with a named token, then revoke it.</td></tr>
+      <tr><td><strong>Check the search fallback when impersonated</strong></td><td><code>read:confluence-space.summary</code> does not allow impersonation, but the Confluence search fallback asks for each result's space and also runs for the gate and the hourly check. It may fail there. One live gate call on a project without labelled pages settles it.</td></tr>
+      <tr><td><strong>Complete the website's signal table</strong></td><td>It is missing three rows the engine has: incomplete read (Hold 8), sev-3 incident (Watch 4), and a draft or later pull request (Watch 3).</td></tr>
+      <tr><td><strong>One environment on adarsh05</strong></td><td>Both environments are installed, so events and comments can happen twice. For the recording, uninstall production from adarsh05 or ignore its entries.</td></tr>
+      <tr><td><strong>Test leftovers</strong></td><td>Delete CART-14 and the archived version “Release check mwuus5kh”. Deleting CART-14 needs the Delete work items permission in CART, which the API token's account did not have, so do it in the browser as an admin.</td></tr>
+      <tr><td><strong>A second person</strong></td><td>Asking, answering, and sign-offs need two people. Inviting a second account to adarsh05 lets you show them live instead of only in the sample.</td></tr>
+      <tr><td><strong>A backup</strong></td><td>The project exists only on this Mac, with no git. A local <code>git init</code> with no remote, or a zip on another disk, protects it without connecting anything.</td></tr>
+      <tr><td><strong>Keep the test harness</strong></td><td>It lives in <code>/tmp/clearance-run</code> and is lost on a restart. Moving it into <code>scripts/</code> keeps the real-data checks repeatable.</td></tr>
+      <tr><td><strong>Housekeeping</strong></td><td>Update the Forge CLI from 14.2.0 to 16.0.0 and review the <code>npm audit</code> notices. The design skills used on the website sit in <code>.agents/skills</code> and <code>.claude/skills</code> (with <code>skills-lock.json</code>), and an older copy in <code>forge/.agents</code>. ESLint already ignores <code>forge/.agents</code>, but not the other two, so <code>npm run lint</code> reports 30 errors and 475 warnings, all inside them and none in Clearance's code. Add both folders to ESLint's ignores, and remove the older copy in <code>forge/.agents</code> and <code>forge/skills-lock.json</code>. <code>npm audit</code> lists 11 notices (1 critical, in <code>cross-spawn</code>; 10 moderate), all in the tooling of ESLint and the shadcn CLI, none in Next.js, React, or Medusa UI.</td></tr>
+      <tr><td><strong>A security review</strong></td><td>Of the gate, the tokens, and the permission checks, before production carries 5.0.0.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>17.3 Could do later</h2>
+  <ul>
+    <li><strong>Larger releases and sites:</strong> page beyond 200 work items and incidents, 50 pages, 25 projects on the releases page, and 20 projects and 12 releases an hour in the hourly check (Appendix C).</li>
+    <li><strong>A faster banner:</strong> it takes about 4.6 seconds today. Caching the published verdicts per page would make it near instant.</li>
+    <li><strong>A limit per token</strong> on gate calls, so a looping pipeline cannot run hundreds of full reads.</li>
+    <li><strong>Separate gates for staging and production,</strong> so a build can be allowed to staging on Hold and only to production on Clear.</li>
+    <li><strong>Accessibility and translation</strong> of the Jira screens, which are English only and have not had an accessibility pass.</li>
+  </ul>
+
+  <h2>17.4 Deliberately not planned</h2>
+  <p>
+    A GitHub login, a separate database, calls to servers outside Atlassian, Slack or email alerts (they would need outbound calls; Jira comments
+    and mentions already notify people), and an AI that decides the verdict. Rovo explains and acts on the verdict, the engine decides it, so the
+    same facts always give the same answer.
+  </p>
+
+  <h2>17.5 Risks</h2>
+  <div class="box risk">
+    <ul>
+      <li><strong>The unchecked screens.</strong> A bug the harness cannot see would only show in a browser. That is why the live checks come first.</li>
+      <li><strong>Teamwork Graph.</strong> Its scopes and queries are newer than the REST APIs and may change. A change would show up as a note in the brief or an incomplete read (a Hold), not as a crash.</li>
+      <li><strong>The Runs on Atlassian mark.</strong> Clearance runs only on Atlassian, but the gate's computed answer means it does not get the mark. If a prize requires it, check the Codegeist rules early.</li>
+      <li><strong>Data on this Mac only.</strong> Until there is a backup, a disk failure loses the project.</li>
+    </ul>
+  </div>
+
+  <div class="keep">
+  <h2>17.6 A schedule to 22 December</h2>
+  <table class="compact">
+    <thead><tr><th style="width:22%">Week</th><th>Work</th></tr></thead>
+    <tbody>
+      <tr><td>30 Nov – 6 Dec</td><td>Live checks. The graph cap, time zone, and signal table fixes. Deploy to development and check again. Backup.</td></tr>
+      <tr><td>7 – 13 Dec</td><td>Security review. Revoke the Default token. Re-date the samples. Deploy production 5.x. Host the website, install link, <code>homeUrl</code>.</td></tr>
+      <tr><td>14 – 20 Dec</td><td>Video script, recording, and the Devpost entry. Change only what the recording shows is broken.</td></tr>
+      <tr><td>21 Dec</td><td>Submit, a day early. The deadline is 22 Dec, 12:00 pm Pacific, which is 1:30 am on 23 Dec in India.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ===================================================================== APPENDIX A -->
+<section class="part">
+  <div class="part-label">Appendix A</div>
+  <h1>Commands</h1>
+  <table class="compact cmds">
+    <thead><tr><th style="width:52%">Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm run dev</code></td><td>The website on localhost:4317.</td></tr>
+      <tr><td><code>npm test</code></td><td>All 147 tests.</td></tr>
+      <tr><td><code>npm run lint</code> · <code>npx tsc --noEmit</code></td><td>Lint and typecheck the website and engine.</td></tr>
+      <tr><td><code>cd forge &amp;&amp; npm run typecheck &amp;&amp; forge lint</code></td><td>Typecheck the app and check the manifest.</td></tr>
+      <tr><td><code>forge deploy -e development</code></td><td>Deploy. Add <code>--approve MAJOR_VERSION_RULE</code> for a major version.</td></tr>
+      <tr><td><code>forge install --upgrade -e development --site &lt;site&gt; --product jira</code></td><td>Move an installation to the latest major version. Repeat with <code>--product confluence</code>.</td></tr>
+      <tr><td><code>forge install list</code></td><td>Which version each installation runs.</td></tr>
+      <tr><td><code>forge logs -e development --since 15m</code></td><td>Recent function logs.</td></tr>
+      <tr><td><code>forge webtrigger list</code></td><td>The gate URL for an installation.</td></tr>
+      <tr><td><code>node --env-file=.env.local scripts/seed-site.mjs</code></td><td>Seed Northwind and Cartwheel on a site. Add <code>cartwheel</code> for Cartwheel only.</td></tr>
+      <tr><td><code>node docs/guide/build.mjs</code></td><td>Rebuild this guide. <code>--shots</code> retakes the website screenshots, <code>--pages</code> writes page images.</td></tr>
+    </tbody>
+  </table>
+  <p class="small">
+    <code>.env.local</code> holds <code>FORGE_EMAIL</code> and <code>FORGE_API_TOKEN</code> for the Forge CLI, and <code>ATLASSIAN_SITE</code>
+    and <code>ATLASSIAN_API_TOKEN</code> for the seed script, which signs in as <code>ATLASSIAN_EMAIL</code> or, when that is unset,
+    <code>FORGE_EMAIL</code>. The file is listed in <code>.gitignore</code> and never leaves this Mac.
+  </p>
+</section>
+
+<!-- ===================================================================== APPENDIX B -->
+<section class="part">
+  <div class="part-label">Appendix B</div>
+  <h1>Atlassian APIs Clearance calls</h1>
+  <p>Every call goes through <code>@forge/api</code> as the viewer, a named person, or the app (Part 8.2). No other server is called.</p>
+  <table class="compact">
+    <thead><tr><th style="width:46%">Endpoint</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td><code>/rest/api/3/project/search</code>, <code>/project/{key}</code></td><td>Projects on the releases page, project details.</td></tr>
+      <tr><td><code>/rest/api/3/project/{key}/versions</code></td><td>Fix versions and their dates.</td></tr>
+      <tr><td><code>/rest/api/3/search/jql</code></td><td>Work items, incidents, sign-off work, past misses.</td></tr>
+      <tr><td><code>/rest/api/3/issue/{key}</code>, <code>…/comment</code></td><td>The work-item panel. Every comment Clearance writes.</td></tr>
+      <tr><td><code>/rest/api/3/issuetype</code></td><td>The setup check for an Incident type.</td></tr>
+      <tr><td><code>/rest/api/3/myself</code>, <code>/user</code>, <code>/user/search</code></td><td>Who is viewing. Matching a name on a page to a Jira account.</td></tr>
+      <tr><td><code>/rest/api/3/mypermissions</code></td><td>Project and Clearance permissions.</td></tr>
+      <tr><td><code>/rest/api/3/project/{key}/properties/{key}</code></td><td>The published verdict for Confluence.</td></tr>
+      <tr><td><code>/rest/api/3/jql/function/computation</code></td><td>Stored answers for <code>clearanceBlocking()</code>.</td></tr>
+      <tr><td><code>/rest/api/3/serverInfo</code></td><td>The site address for links.</td></tr>
+      <tr><td><code>/rest/builds/0.1/bulk</code></td><td>Gate checks as builds.</td></tr>
+      <tr><td><code>/wiki/rest/api/content/search</code>, <code>/wiki/rest/api/search</code></td><td>Labelled pages (CQL), and the search fallback.</td></tr>
+      <tr><td><code>/wiki/api/v2/pages</code>, <code>/pages/{id}</code></td><td>Reading page bodies. Creating decision record and audit pages.</td></tr>
+      <tr><td><code>/wiki/api/v2/pages/{id}/properties</code></td><td>The <code>clearance-freeze</code> marker for the banner.</td></tr>
+      <tr><td><code>/wiki/rest/api/content/{id}/label</code>, <code>/wiki/rest/api/label</code></td><td>Adding and finding the <code>freeze</code> label.</td></tr>
+      <tr><td><code>/wiki/api/v2/spaces</code>, <code>/wiki/rest/api/user</code></td><td>Spaces for settings. Page authors.</td></tr>
+      <tr><td><code>requestTeamworkGraph</code> (GraphQL)</td><td>Goals, pull requests, and deployments linked to work items.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================================== APPENDIX C -->
+<section class="part">
+  <div class="part-label">Appendix C</div>
+  <h1>Limits and numbers</h1>
+  <table class="compact">
+    <thead><tr><th style="width:46%">What</th><th>Limit</th></tr></thead>
+    <tbody>
+      <tr><td>Work items, incidents read per version</td><td>200 each, then the read is incomplete (Hold 8)</td></tr>
+      <tr><td>Labelled Confluence pages</td><td>50, then incomplete. The search fallback reads 8.</td></tr>
+      <tr><td>Teamwork Graph</td><td>20 work items, open work first, in batches of 4, then incomplete</td></tr>
+      <tr><td>Release history</td><td>The last 200 events</td></tr>
+      <tr><td>Views across releases</td><td>2,000 stored records</td></tr>
+      <tr><td>Releases page</td><td>25 projects</td></tr>
+      <tr><td>Hourly check</td><td>20 projects, 12 releases a run, 240 seconds; releases due within 14 days or up to 7 days late</td></tr>
+      <tr><td>Telling owners</td><td>Once a day for each signal, up to 8 people in one comment</td></tr>
+      <tr><td>Gate answer</td><td>Up to 8 blockers</td></tr>
+      <tr><td>Builds</td><td>Up to 100 work items, blockers first</td></tr>
+      <tr><td><code>clearanceBlocking()</code></td><td>Up to 1,000 work items</td></tr>
+      <tr><td>CI tokens</td><td>20, including the Default token</td></tr>
+      <tr><td>Waivers</td><td>Reason of 20 characters or more, signer name of 2 or more</td></tr>
+      <tr><td>Late scope</td><td>48 hours by default, 0 turns it off, at most 14 days</td></tr>
+      <tr><td>After release</td><td>Incidents opened within 7 days, up to 10 per release, up to 40 components</td></tr>
+      <tr><td>Freeze banner</td><td>3 windows, 6 releases each. Published verdicts trusted for 48 hours, refreshed every 12</td></tr>
+      <tr><td>Audit page</td><td>Up to 366 days and 300 events, in UTC</td></tr>
+      <tr><td>Score</td><td>No-go: at most 49, at least 8. Hold: at most 79, or any score under 70. Clear: no hold or no-go, at most 30 points of watches</td></tr>
+      <tr><td>Functions</td><td>Node.js 24 on arm64, 256 MB. The hourly check may run 300 seconds.</td></tr>
+      <tr><td>GitHub Action</td><td>60 second timeout, one retry after 3 seconds</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-top:14pt">End of the guide. Built from <code>docs/guide/index.html</code> by <code>docs/guide/build.mjs</code>.</p>
+</section>
+
+</body>
+</html>

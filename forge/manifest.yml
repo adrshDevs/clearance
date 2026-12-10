@@ -1,0 +1,344 @@
+modules:
+  jira:projectPage:
+    - key: clearance-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Clearance
+      layout: native
+  jira:issuePanel:
+    - key: clearance-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Clearance
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:globalPage:
+    - key: clearance-releases
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Clearance releases
+      layout: native
+  jira:dashboardGadget:
+    - key: clearance-gadget
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Clearance releases
+      description: The next unreleased versions with their clear, hold, or no-go verdict.
+      thumbnail: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:adminPage:
+    - key: clearance-admin
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Clearance
+  jira:projectSettingsPage:
+    - key: clearance-project-settings
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Clearance
+  macro:
+    - key: clearance-freeze
+      resource: macro
+      resolver:
+        function: resolver
+      render: native
+      title: Clearance freeze
+      description: A structured change freeze, constraint, or approval that Clearance applies to every release it covers.
+      config: true
+  webtrigger:
+    - key: deploy-gate
+      function: deploy-gate-fn
+      urlFormat: v2
+      response:
+        type: dynamic
+  confluence:pageBanner:
+    - key: clearance-freeze-banner
+      resource: banner
+      resolver:
+        function: resolver
+      render: native
+      displayConditions:
+        entityPropertyExists:
+          entity: content
+          propertyKey: clearance-freeze
+  jira:jqlFunction:
+    - key: clearance-blocking
+      name: clearanceBlocking
+      arguments:
+        - name: project
+          required: false
+        - name: version
+          required: false
+      types:
+        - issue
+      operators:
+        - in
+        - not in
+      function: jql-blocking-fn
+  jira:projectPermission:
+    - key: waive-signals
+      name: Waive Clearance signals
+      description: Waive a Clearance signal that names someone else, or nobody, with a reason. Applies when the project's Clearance settings ask for this permission.
+      category: projects
+    - key: file-verdicts
+      name: File Clearance verdicts
+      description: File the Clearance verdict for a release and write its decision record. Applies when the project's Clearance settings ask for this permission.
+      category: projects
+  trigger:
+    - key: version-shipped
+      function: version-event-fn
+      events:
+        - avi:jira:released:version
+        - avi:jira:unreleased:version
+    - key: freeze-label
+      function: freeze-label-fn
+      events:
+        - avi:confluence:added:label
+        - avi:confluence:removed:label
+    - key: app-lifecycle
+      function: lifecycle-fn
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+  scheduledTrigger:
+    - key: release-watch
+      function: release-watch-fn
+      interval: hour
+  devops:buildInfoProvider:
+    - key: clearance-builds
+      name:
+        value: Clearance
+      homeUrl: https://codegeist2026.devpost.com/
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: deploy-gate-fn
+      handler: index.deployGate
+    - key: version-event-fn
+      handler: index.onVersionEvent
+    - key: release-watch-fn
+      handler: index.onSchedule
+      timeoutSeconds: 300
+    - key: jql-blocking-fn
+      handler: index.clearanceBlocking
+    - key: freeze-label-fn
+      handler: index.onFreezeLabel
+    - key: lifecycle-fn
+      handler: index.onLifecycle
+    - key: list-waiting-fn
+      handler: index.listWaitingOnMe
+    - key: get-clearance-fn
+      handler: index.getClearance
+    - key: explain-signal-fn
+      handler: index.explainClearanceSignal
+    - key: list-versions-fn
+      handler: index.listUnreleasedVersions
+    - key: record-decision-fn
+      handler: index.recordClearanceDecision
+  action:
+    - key: get-clearance
+      name: Get clearance
+      function: get-clearance-fn
+      actionVerb: GET
+      description: Score one unreleased Jira version and return the clear, hold, or
+        no-go brief, the path to Clear with owners, waivers, and lapsed waivers.
+        This is the only source of truth for whether that version can ship.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example PAY.
+        versionName:
+          title: Version name
+          type: string
+          required: true
+          description: Fix version name, for example 2.4 Filing week.
+    - key: explain-clearance-signal
+      name: Explain a clearance signal
+      function: explain-signal-fn
+      actionVerb: GET
+      description: Explain one signal from the clearance brief, including who is named
+        on it and what would change the verdict.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example PAY.
+        versionName:
+          title: Version name
+          type: string
+          required: true
+          description: Fix version name.
+        signalId:
+          title: Signal id
+          type: string
+          required: true
+          description: Signal id returned by get-clearance, such as freeze:dec-freeze or
+            incident:INC-88.
+    - key: list-unreleased-versions
+      name: List unreleased versions
+      function: list-versions-fn
+      actionVerb: GET
+      description: List unreleased, unarchived fix versions for a Jira project so
+        Clearance knows which release to judge.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example PAY.
+    - key: record-clearance-decision
+      name: Record clearance decision
+      function: record-decision-fn
+      actionVerb: CREATE
+      description: File the current clearance verdict on the version and comment on a
+        work item in it. Refuses to file any verdict other than the one the
+        brief just computed. Requires confirmVerdict.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example PAY.
+        versionName:
+          title: Version name
+          type: string
+          required: true
+          description: Fix version name.
+        confirmVerdict:
+          title: Confirmed verdict
+          type: string
+          required: true
+          description: The verdict the user agreed to file. Must be nogo, hold, or clear,
+            and must match the brief.
+        note:
+          title: Note
+          type: string
+          required: true
+          description: What the person is doing about the verdict. At least 20 characters.
+            Filed in the name of the person chatting.
+    - key: list-waiting-on-me
+      name: List what is waiting on me
+      function: list-waiting-fn
+      actionVerb: GET
+      description: List the waiver requests and sign-offs waiting on the person chatting
+        across every unreleased Jira version, and the answers to waiver requests they
+        made. Use it when someone asks what they need to do or approve.
+  rovo:skill:
+    - key: assess-clearance
+      source:
+        dir: skills/assess-clearance
+      dependencies:
+        tools:
+          - get-clearance
+          - list-unreleased-versions
+    - key: explain-hold
+      source:
+        dir: skills/explain-hold
+      dependencies:
+        tools:
+          - get-clearance
+          - explain-clearance-signal
+    - key: record-clearance
+      source:
+        dir: skills/record-clearance
+      dependencies:
+        tools:
+          - get-clearance
+          - record-clearance-decision
+  rovo:agent:
+    - key: clearance-agent
+      name: Clearance
+      description: Says whether a Jira version is clear to ship, and why.
+      icon: resource:assets;clearance.svg
+      prompt: resource:agent-prompt;agent.txt
+      conversationStarters:
+        - Are we clear to ship the next version?
+        - Why is the release on hold?
+        - What is waiting on me?
+        - Draft the note for the release channel
+      skills:
+        - assess-clearance
+        - explain-hold
+        - record-clearance
+      actions:
+        - get-clearance
+        - explain-clearance-signal
+        - list-unreleased-versions
+        - record-clearance-decision
+        - list-waiting-on-me
+      followUpPrompt: Suggest one specific next question about this release. Do not
+        repeat the question that was just answered.
+  rovo:mcp:
+    - key: clearance-mcp
+      name: Clearance
+      tools:
+        - get-clearance
+        - explain-clearance-signal
+        - list-unreleased-versions
+        - record-clearance-decision
+        - list-waiting-on-me
+resources:
+  - key: main
+    path: src/frontend/index.tsx
+  - key: macro
+    path: src/frontend/macro.tsx
+  - key: banner
+    path: src/frontend/banner.tsx
+  - key: assets
+    path: assets
+  - key: agent-prompt
+    path: prompts
+permissions:
+  scopes:
+    read:jira-work:
+      allowImpersonation: true
+    write:jira-work: {}
+    write:build-info:jira: {}
+    read:app-data:jira: {}
+    write:app-data:jira: {}
+    manage:jira-project: {}
+    read:jira-user:
+      allowImpersonation: true
+    read:page:confluence:
+      allowImpersonation: true
+    write:page:confluence: {}
+    read:label:confluence:
+      allowImpersonation: true
+    read:confluence-content.summary:
+      allowImpersonation: true
+    read:confluence-space.summary: {}
+    write:label:confluence: {}
+    read:space:confluence:
+      allowImpersonation: true
+    search:confluence:
+      allowImpersonation: true
+    read:confluence-user:
+      allowImpersonation: true
+    storage:app: {}
+    read:graph:issue:jira:
+      allowImpersonation: true
+    read:graph:goal:atlassian:
+      allowImpersonation: true
+    read:graph:pull-request:external:
+      allowImpersonation: true
+    read:graph:deployment:external:
+      allowImpersonation: true
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/be14f1f1-3070-4a3e-a6ea-c06144f68b79

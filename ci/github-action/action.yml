@@ -1,0 +1,49 @@
+name: Clearance deploy gate
+description: Ask Clearance whether this build may ship, from the Jira version's work, freezes, incidents, and sign-offs.
+author: Clearance
+branding:
+  icon: shield
+  color: blue
+inputs:
+  url:
+    description: The deploy gate URL from Jira, under Settings, Apps, Clearance. Store it as a secret.
+    required: true
+  token:
+    description: The Clearance CI token. Store it as a secret.
+    required: true
+  project:
+    description: Jira project key, for example PAY.
+    required: true
+  version:
+    description: Name of the unreleased Jira fix version this build ships in, for example 2.4 Filing week.
+    required: true
+  fail-on:
+    description: hold fails the step on Hold or No-go. nogo fails it only on No-go. never only reports.
+    default: hold
+  on-error:
+    description: fail or pass when Clearance cannot be reached or cannot read Jira. A wrong token or version always fails.
+    default: fail
+  check:
+    description: Also post a Clearance check on the commit, so it shows on the pull request. Needs permissions checks write.
+    default: "false"
+  github-token:
+    description: Token for posting the check. The workflow token is enough.
+    default: ${{ github.token }}
+  build:
+    description: Build number to record on the release desk. Defaults to the run number.
+    default: ""
+  pipeline:
+    description: Pipeline name to record on the release desk. Defaults to the workflow name.
+    default: ""
+outputs:
+  verdict:
+    description: clear, hold, or nogo. Empty when Clearance did not answer.
+  score:
+    description: The score out of 100.
+  ship:
+    description: true when the verdict is Clear.
+  status:
+    description: The HTTP status the gate answered with.
+runs:
+  using: node24
+  main: main.mjs

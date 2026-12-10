@@ -1,0 +1,18 @@
+{
+  "name": "clearance-forge",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "dependencies": {
+    "@forge/api": "^6.2.0",
+    "@forge/bridge": "^5.3.0",
+    "@forge/kvs": "^2.1.2",
+    "@forge/react": "^11.6.0",
+    "@forge/resolver": "^1.6.7",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5"
+  }
+}
