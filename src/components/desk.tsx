@@ -12,6 +12,7 @@ import type { Brief, ReleaseDecision, Signal, Snapshot, Verdict, Waiver } from "
 import { MIN_WAIVER_REASON } from "../../forge/src/engine/types";
 import { AccountControl, useSession } from "@/components/account";
 import { AgentPanel } from "@/components/agent-panel";
+import { LiveDesk } from "@/components/live-desk";
 import { BriefView } from "@/components/brief-view";
 import { Avatar, Chip, KeyText, Mark, NavIcon, selectWholeKey, toneFill } from "@/components/desk-ui";
 import { Button } from "@/components/ui/button";
@@ -55,7 +56,7 @@ import type { DeskMessage } from "@/lib/persist";
 const FIELD_LABEL = "text-[13px] font-medium text-ink";
 
 /* How far a reason is from the minimum, under its field; it turns green once the reason is long enough. */
-function ReasonCount({ id, length }: { id: string; length: number }) {
+export function ReasonCount({ id, length }: { id: string; length: number }) {
   const met = length >= MIN_WAIVER_REASON;
   return (
     <p id={id} aria-live="polite" className="mt-1.5 flex items-center justify-between text-xs text-mute select-none">
@@ -136,6 +137,7 @@ export function Desk() {
           messages: [] as DeskMessage[],
         };
   const account = useSession();
+  const [sampleWanted, setSampleWanted] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
   const [waiveSignal, setWaiveSignal] = useState<Signal | null>(null);
   const [fileOpen, setFileOpen] = useState(false);
@@ -191,6 +193,18 @@ export function Desk() {
     ];
   });
 
+  /* signed in with a site chosen: the real desk, unless the person asked to look at the sample */
+  if (account.state.status === "signed-in" && account.state.cloudId && !sampleWanted) {
+    return (
+      <LiveDesk
+        state={account.state}
+        onChooseSite={account.chooseSite}
+        onSignOut={account.signOut}
+        onShowSample={() => setSampleWanted(true)}
+      />
+    );
+  }
+
   return (
     <div className={`desk min-h-dvh lg:grid lg:h-dvh lg:grid-cols-[29rem_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden ${chatOpen ? "xl:grid-cols-[29rem_minmax(0,1fr)_23rem]" : ""}`}>
       <header className="border-b border-line bg-fill lg:col-span-full">
@@ -233,6 +247,11 @@ export function Desk() {
           >
             How it works
           </Link>
+          {account.state.status === "signed-in" && account.state.cloudId ? (
+            <button type="button" onClick={() => setSampleWanted(false)} className="k-btn k-btn--accent">
+              Your releases
+            </button>
+          ) : null}
           <AccountControl state={account.state} onChooseSite={account.chooseSite} onSignOut={account.signOut} />
         </div>
       </header>
