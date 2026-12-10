@@ -1,11 +1,11 @@
 import Resolver from "@forge/resolver";
-import type { WebTriggerContext, WebTriggerRequest, WebTriggerResponse } from "@forge/api";
+import { getAppContext, webTrigger, type WebTriggerContext, type WebTriggerRequest, type WebTriggerResponse } from "@forge/api";
 import { plural, verdictLabel } from "./engine/format";
 import { gateReport, gateStatus, gateText, type GateReport } from "./engine/gate";
 import { whyTokenIsRefused } from "./engine/tokens";
 import { pathToClear } from "./engine/plan";
 import type { Brief, Person } from "./engine/types";
-import { loadIssuePointer, loadMyself, loadSpaces, loadVersions, NotFound } from "./live";
+import { actingAs, loadIssuePointer, loadMyself, loadProjects, loadSpaces, loadVersions, NotFound, setProjectProperty } from "./live";
 import {
   askForSignOff,
   backfillFreezePages,
@@ -48,7 +48,13 @@ type Call = { payload: unknown; context: unknown };
 
 const resolver = new Resolver();
 
-function define(name: string, run: (payload: Payload, context: ForgeContext) => Promise<unknown>) {
+type Handler = (payload: Payload, context: ForgeContext) => Promise<unknown>;
+
+/** Every resolver by name, so the website's web API (web.ts) runs exactly the code the Jira screens run. */
+export const handlers = new Map<string, Handler>();
+
+function define(name: string, run: Handler) {
+  handlers.set(name, run);
   resolver.define(name, async ({ payload, context }: Call) => {
     try {
       return await run((payload ?? {}) as Payload, (context ?? {}) as ForgeContext);
@@ -63,7 +69,14 @@ define("listVersions", async (payload) => {
   return { ok: true, projectKey, versions: await openVersions(projectKey) };
 });
 
-define("getBrief", async (payload, context) => view(ref(payload, context), await whoAmI(context)));
+define("listProjects", async () => ({ ok: true, projects: await loadProjects() }));
+
+define("getBrief", async (payload, context) => {
+  const release = ref(payload, context);
+  // keep the website's address current on every project someone opens, including ones made after install
+  void publishWebApi([release.projectKey]).catch(() => undefined);
+  return view(release, await whoAmI(context));
+});
 
 define("getIssueBrief", async (payload, context) => {
   const issueKey = text(payload, "issueKey");
@@ -221,6 +234,13 @@ export async function onFreezeLabel(event: LabelEvent) {
 
 /** On install and upgrade, in the Confluence installation, so pages labelled freeze before now get the banner. */
 export async function onLifecycle(_event?: unknown, context?: { installContext?: string }) {
+  if (installedIn(context, "jira") && context?.installContext) {
+    try {
+      await publishWebApi((await loadProjects({ app: true })).map((project) => project.key));
+    } catch (error) {
+      console.error("web api address not published", error instanceof Error ? error.message : error);
+    }
+  }
   if (!installedIn(context, "confluence")) return;
   try {
     const { marked, failed } = await backfillFreezePages();
@@ -418,6 +438,105 @@ export async function deployGate(request: WebTriggerRequest, context: WebTrigger
     console.error("deploy gate failed", error instanceof Error ? error.message : error);
     return refuse(500, "Clearance could not read Jira. Try again, or check the release desk.");
   }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   The web API: how the Clearance website works with this site. The website's server calls it with two things:
+   the shared key only the website holds (the Forge variable CLEARANCE_WEB_KEY), and the signed-in person's own
+   Atlassian OAuth token. Atlassian confirms who the token belongs to and that it reaches this site; the call then
+   runs the same resolver as the Jira screens, as that person, through Forge user impersonation. So the website
+   can never see or do more than the person could in Jira, and Forge storage stays the only record. */
+
+const WEB_ACTIONS = new Set([
+  "listProjects",
+  "listVersions",
+  "getBrief",
+  "waiveSignal",
+  "withdrawWaiver",
+  "requestWaiver",
+  "decideRequest",
+  "signOff",
+  "askForSignOff",
+  "fileDecision",
+  "listReleases",
+  "getQueue",
+  "getShipped",
+  "rowVerdict",
+]);
+
+type WebIdentity = { accountId: string; name: string };
+
+async function verifiedPerson(token: string, cloudId: string | undefined): Promise<WebIdentity | null> {
+  const headers = { Authorization: `Bearer ${token}`, Accept: "application/json" };
+  const [me, resources] = await Promise.all([
+    fetch("https://api.atlassian.com/me", { headers }),
+    fetch("https://api.atlassian.com/oauth/token/accessible-resources", { headers }),
+  ]);
+  if (!me.ok || !resources.ok) return null;
+  const person = (await me.json()) as { account_id?: string; name?: string };
+  const sites = (await resources.json()) as Array<{ id?: string }>;
+  if (!person.account_id) return null;
+  if (cloudId && !sites.some((site) => site.id === cloudId)) return null;
+  return { accountId: person.account_id, name: person.name ?? "You" };
+}
+
+function sameSecret(given: string, expected: string): boolean {
+  if (!given || !expected || given.length !== expected.length) return false;
+  let diff = 0;
+  for (let index = 0; index < given.length; index++) diff |= given.charCodeAt(index) ^ expected.charCodeAt(index);
+  return diff === 0;
+}
+
+export async function webApi(request: WebTriggerRequest, context: WebTriggerContext) {
+  try {
+    const key = request.headers?.["x-clearance-key"]?.[0] ?? "";
+    if (!sameSecret(key, process.env.CLEARANCE_WEB_KEY ?? "")) return respond(401, { ok: false, error: "This endpoint answers the Clearance website only." });
+    const token = bearer(request);
+    const cloudId = cloudIdOf(context?.installContext);
+    const person = token ? await verifiedPerson(token, cloudId) : null;
+    if (!person) return respond(401, { ok: false, error: "Sign in with Atlassian again." });
+
+    let body: Record<string, unknown> = {};
+    try {
+      body = request.body ? (JSON.parse(request.body) as Record<string, unknown>) : {};
+    } catch {
+      return respond(400, { ok: false, error: "Send JSON." });
+    }
+    const action = typeof body.action === "string" ? body.action : "";
+    const run = WEB_ACTIONS.has(action) ? handlers.get(action) : undefined;
+    if (!run) return respond(400, { ok: false, error: `Unknown action ${action || "(none)"}.` });
+
+    const payload = (body.payload && typeof body.payload === "object" ? body.payload : {}) as Payload;
+    const result = await actingAs(person.accountId, async () => {
+      try {
+        return await run(payload, { accountId: person.accountId, cloudId });
+      } catch (error) {
+        return fail(error);
+      }
+    });
+    return respond(200, result);
+  } catch (error) {
+    console.error("web api failed", error instanceof Error ? error.message : error);
+    return respond(500, { ok: false, error: "Clearance could not answer. Try again." });
+  }
+}
+
+/** Where the website finds this site's web API: a project property every project carries, readable by its members.
+    Production writes `clearance-web`; another environment on the same site writes `clearance-web-<environment>`. */
+export function webProperty(): string {
+  let environment = "PRODUCTION";
+  try {
+    environment = String(getAppContext().environmentType ?? "PRODUCTION");
+  } catch {
+    // outside Forge (tests): production
+  }
+  return environment === "PRODUCTION" ? "clearance-web" : `clearance-web-${environment.toLowerCase()}`;
+}
+
+async function publishWebApi(projectKeys: string[]): Promise<void> {
+  const url = await webTrigger.getUrl("web-api");
+  const key = webProperty();
+  for (const projectKey of projectKeys) await setProjectProperty(projectKey, key, { url, v: 1 });
 }
 
 export async function onSchedule(event?: { context?: { cloudId?: string } }, context?: { installContext?: string }) {
