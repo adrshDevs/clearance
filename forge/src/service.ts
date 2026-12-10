@@ -58,6 +58,7 @@ import {
 import {
   buildSnapshot,
   type ReadCoverage,
+  actingAccountId,
   commentOnIssue,
   countLabelledPages,
   createRecordPage,
@@ -1209,7 +1210,7 @@ async function finish(loaded: Loaded, me: Person | null, comment?: string, chang
 }
 
 function present(loaded: Loaded, me: Person | null, can: Granted, comment?: string): DeskView {
-  return presentDesk({
+  const desk = presentDesk({
     snapshot: loaded.snapshot,
     brief: loaded.brief,
     stored: loaded.stored,
@@ -1222,6 +1223,8 @@ function present(loaded: Loaded, me: Person | null, can: Granted, comment?: stri
     me,
     comment,
   });
+  // the website draws the brief from the snapshot too (its work items, pipeline, and dates); the Jira screens do not need it
+  return actingAccountId() ? { ...desk, snapshot: loaded.snapshot } : desk;
 }
 
 type Granted = { waive: boolean; file: boolean };
