@@ -10,6 +10,7 @@ import { peopleIn } from "../../forge/src/engine/people";
 import { assess } from "../../forge/src/engine/score";
 import type { Brief, ReleaseDecision, Signal, Snapshot, Verdict, Waiver } from "../../forge/src/engine/types";
 import { MIN_WAIVER_REASON } from "../../forge/src/engine/types";
+import { AccountControl, useSession } from "@/components/account";
 import { AgentPanel } from "@/components/agent-panel";
 import { BriefView } from "@/components/brief-view";
 import { Avatar, Chip, KeyText, Mark, NavIcon, selectWholeKey, toneFill } from "@/components/desk-ui";
@@ -134,6 +135,7 @@ export function Desk() {
           decisions: {},
           messages: [] as DeskMessage[],
         };
+  const account = useSession();
   const [askOpen, setAskOpen] = useState(false);
   const [waiveSignal, setWaiveSignal] = useState<Signal | null>(null);
   const [fileOpen, setFileOpen] = useState(false);
@@ -231,6 +233,7 @@ export function Desk() {
           >
             How it works
           </Link>
+          <AccountControl state={account.state} onChooseSite={account.chooseSite} onSignOut={account.signOut} />
         </div>
       </header>
 
