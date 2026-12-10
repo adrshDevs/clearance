@@ -15,6 +15,7 @@ import type {
   RoleRequirement,
   ShippedRecord,
   SignOff,
+  Snapshot,
   Verdict,
   Waiver,
   WaiverPolicy,
@@ -97,6 +98,8 @@ export type DeskView = {
   versionUrl?: string;
   comment?: string;
   generatedAt: string;
+  /** Only for the Clearance website, through the web API. */
+  snapshot?: Snapshot;
 };
 
 export type ReleaseRow = {
