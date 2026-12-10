@@ -61,6 +61,11 @@ modules:
       urlFormat: v2
       response:
         type: dynamic
+    - key: web-api
+      function: web-api-fn
+      urlFormat: v2
+      response:
+        type: dynamic
   confluence:pageBanner:
     - key: clearance-freeze-banner
       resource: banner
@@ -124,6 +129,8 @@ modules:
       handler: index.handler
     - key: deploy-gate-fn
       handler: index.deployGate
+    - key: web-api-fn
+      handler: index.webApi
     - key: version-event-fn
       handler: index.onVersionEvent
     - key: release-watch-fn
@@ -305,7 +312,8 @@ permissions:
   scopes:
     read:jira-work:
       allowImpersonation: true
-    write:jira-work: {}
+    write:jira-work:
+      allowImpersonation: true
     write:build-info:jira: {}
     read:app-data:jira: {}
     write:app-data:jira: {}
@@ -314,7 +322,8 @@ permissions:
       allowImpersonation: true
     read:page:confluence:
       allowImpersonation: true
-    write:page:confluence: {}
+    write:page:confluence:
+      allowImpersonation: true
     read:label:confluence:
       allowImpersonation: true
     read:confluence-content.summary:
@@ -336,6 +345,11 @@ permissions:
       allowImpersonation: true
     read:graph:deployment:external:
       allowImpersonation: true
+  external:
+    fetch:
+      backend:
+        # the web API confirms who a website sign-in belongs to (index.ts webApi)
+        - address: api.atlassian.com
 app:
   runtime:
     name: nodejs24.x

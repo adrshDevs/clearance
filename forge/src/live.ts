@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import api, { getAppContext, route } from "@forge/api";
 import type { JiraBuild } from "./engine/builds";
 import { enrichIssues } from "./graph";
@@ -34,8 +35,21 @@ export type VersionSummary = {
 
 export class NotFound extends Error {}
 
+/* The person a web API call acts for. A resolver runs with the person in Forge's context; a call from the
+   Clearance website comes through a web trigger with nobody in context, so it names the verified account here and
+   every read and write in that call runs as them, through Forge user impersonation. */
+const acting = new AsyncLocalStorage<string>();
+
+export function actingAs<T>(accountId: string, run: () => Promise<T>): Promise<T> {
+  return acting.run(accountId, run);
+}
+
+export function actingAccountId(): string | undefined {
+  return acting.getStore();
+}
+
 function client(caller?: Caller) {
-  return caller?.app ? api.asApp() : api.asUser(caller?.accountId);
+  return caller?.app ? api.asApp() : api.asUser(caller?.accountId ?? acting.getStore());
 }
 
 export async function loadProject(projectKey: string, caller?: Caller): Promise<{ key: string; name: string; lead?: Person }> {
@@ -215,7 +229,7 @@ export async function buildSnapshot(input: {
     notes,
     caller,
   );
-  const graph = await enrichIssues(openFirst(issues), input.cloudId, caller?.accountId);
+  const graph = await enrichIssues(openFirst(issues), input.cloudId, caller?.accountId ?? acting.getStore());
   notes.push(...graph.notes);
   for (const issue of issues) {
     issue.goalIds = graph.goalIdsByIssueKey[issue.key] ?? [];
