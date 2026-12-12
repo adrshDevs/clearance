@@ -65,9 +65,9 @@ Where it shows up:
 
 ### How I built it
 
-Clearance is a Forge app built with UI Kit, `@forge/resolver`, `@forge/api`, and `@forge/kvs`. Nothing runs outside Atlassian.
+Clearance is a Forge app built with UI Kit, `@forge/resolver`, `@forge/api`, and `@forge/kvs`, and a Next.js website that is a release desk on the web. The Forge app does all the reading, scoring and recording inside the customer's site. The website keeps no database: people sign in with Atlassian (OAuth 2.0 3LO), and every request goes to a Forge web trigger on their site, which confirms the person with Atlassian and runs the same resolver as the Jira screens, as them, through Forge user impersonation.
 
-- **One deterministic engine.** All the rules live in pure TypeScript with no network access. The Jira app, the Confluence block, the deploy gate, Rovo, MCP, and a public sample desk all go through it, so they always agree. The repo has 147 tests. They pin the verdict of every sample release, and they run the GitHub Action and every CI step against a stand-in gate.
+- **One deterministic engine.** All the rules live in pure TypeScript with no network access. The Jira app, the Confluence block, the deploy gate, Rovo, MCP, the website's live desk and its sample desk all go through it, so they always agree. The repo has 147 tests. They pin the verdict of every sample release, and they run the GitHub Action and every CI step against a stand-in gate.
 - **Live data, as the person looking.** Every Jira, Confluence, and Teamwork Graph read runs as the current user, so Clearance never shows anyone more than they can already see. The deploy gate runs without a user, so it reads as the admin who created its token, through Forge user impersonation. Only a SHA-256 hash of each token is kept, in Forge secret storage, and it is compared in constant time.
 - **Jira and Confluence, joined through Jira.** The two installs of a Forge app do not share storage. The Jira side publishes each release's verdict, waivers included, to a project property. The Confluence banner reads that and falls back to computing the verdict itself when it is stale. A content property on freeze pages, kept in step by a label trigger, is what the banner's display condition checks.
 - **A JQL function that stays fast.** `clearanceBlocking()` uses Jira's precomputations. Clearance pushes new answers when a release's blocking set changes and reconciles them hourly, so a search never waits on the engine.
@@ -118,7 +118,7 @@ atlassian-forge, forge-ui-kit, rovo, atlassian-mcp, teamwork-graph, graphql, jir
 
 - Install link: [INSTALL LINK]
 - Demo video: [VIDEO LINK]
-- Website with a sample desk, no install needed: [WEBSITE LINK]
+- Website, the release desk on the web (sign in with Atlassian, or try a sample company with no install): [WEBSITE LINK]
 - Code: [REPO LINK]
 
 ---
@@ -137,14 +137,14 @@ Apps for Software Teams.
 
 ### How the project meets the technology requirement
 
-Clearance is built entirely on Forge, hosted by Atlassian, with no servers of its own.
+Everything that reads, scores and stores runs on Forge, hosted by Atlassian. The website is a desk onto it with no database of its own.
 
 - Jira: `jira:projectPage`, `jira:issuePanel`, `jira:globalPage`, `jira:dashboardGadget`, `jira:adminPage`, and `jira:projectSettingsPage`, all built with UI Kit, plus `jira:jqlFunction`, two `jira:projectPermission` modules, and `devops:buildInfoProvider`.
 - Confluence: a `macro` with a configuration panel, and a `confluence:pageBanner` with a display condition.
 - A `webtrigger` for the deploy gate, a `trigger` on Jira's version released and unreleased events, a `trigger` on Confluence label events and app install and upgrade, and a `scheduledTrigger` for the hourly check.
 - Rovo: a `rovo:agent`, three `rovo:skill` modules, five `action` modules, and a `rovo:mcp` module.
 - `requestJira`, `requestConfluence`, and `requestTeamworkGraph`, as the current user. Forge KVS and secret storage for waivers, requests, sign-offs, settings, the activity log, verdicts at release, and the gate token.
-- No outbound calls. The deploy gate only answers inbound requests from CI that carry the site's token. Forge LLMs are not used: Rovo is the model, and the verdict comes from deterministic code.
+- Two web triggers: the deploy gate, which answers CI requests that carry the site's token, and the web API, which answers the Clearance website only (a shared key in an encrypted Forge variable) and only as a person Atlassian confirms. Its one outbound call is to `api.atlassian.com`, to confirm that person. Forge LLMs are not used: Rovo is the model, and the verdict comes from deterministic code.
 
 ### Testing instructions for judges
 
@@ -188,4 +188,4 @@ A no-go answers `423 Locked`, a hold `409`, and a clear release `200`, with each
 
 **Option B, the full sample on your site.** With the code from [REPO LINK], run `node --env-file=.env.local scripts/seed-site.mjs` with `ATLASSIAN_SITE`, `ATLASSIAN_EMAIL`, and `ATLASSIAN_API_TOKEN` for a site admin. It builds both sample companies: Northwind Payments and Cartwheel Commerce, with versions, blockers, incidents, sign-off labels, and Confluence decision pages, including a freeze block.
 
-The website, if linked above, needs no install. It runs the same engine on both sample companies, including the pull requests and goals that a new site will not have.
+The website, linked above, works both ways. Sign in with Atlassian once Clearance is installed on your site, and the desk shows your own releases, live, with waiving and filing on the same records as Jira. Or open its sample company with no install: it runs the same engine on both sample companies, including the pull requests and goals that a new site will not have.
