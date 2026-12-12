@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
-import { Arrow, Code, INSTALL_URL, K, Longform, PRIMARY, Part, SiteFooter, SiteNav, Table } from "@/components/kit";
+import { Arrow, Code, INSTALL_LABEL, INSTALL_URL, K, Longform, PRIMARY, Part, SIGN_IN_HREF, SiteFooter, SiteNav, Table } from "@/components/kit";
 import { ACTION_FILES, ciSnippets } from "../../../../forge/src/engine/ci";
 
 export const metadata: Metadata = {
   title: "Docs",
-  description: "Install Clearance, connect Confluence decisions and freezes, set up sign-offs, and put the deploy gate in your pipeline.",
+  description: "Add Clearance to your Atlassian site, sign in on the web, connect Confluence decisions and freezes, set up sign-offs, and put the deploy gate in your pipeline.",
 };
 
 const SECTIONS = [
-  ["install", "Install"],
-  ["first-run", "First run"],
+  ["install", "Add it to your site"],
+  ["web", "Sign in on the web"],
+  ["first-run", "Clearance in Jira"],
   ["confluence", "Decisions and freezes"],
   ["freeze-block", "Clearance freeze block"],
   ["sign-offs", "Sign-offs"],
@@ -82,10 +83,11 @@ export default function DocsPage() {
       <main id="top">
         <Longform
           title="Set up Clearance"
-          lead="Clearance is a Forge app for Jira and Confluence, hosted by Atlassian inside your site. Install it, open a project, and the release desk loads the soonest unreleased version."
+          lead="Clearance has two parts. The app runs on Atlassian Forge inside your site and does the reading, scoring, and recording. This website is your release desk: sign in with your Atlassian account and work on your own releases. Jira shows the same desk, and both use the same records."
           toc={SECTIONS}
         >
-          <Part id="install" title="Install">
+          <Part id="install" title="Add it to your site">
+            <p>A site admin does this once. Everyone on the site can then use Clearance, here and in Jira.</p>
             <ol>
               <li>
                 Open the install link and choose your site. Install it for <strong>Jira</strong> and for <strong>Confluence</strong>, so
@@ -100,7 +102,7 @@ export default function DocsPage() {
             {INSTALL_URL ? (
               <p>
                 <a className="btn btn--primary" href={INSTALL_URL}>
-                  {PRIMARY}
+                  {INSTALL_LABEL}
                   <Arrow />
                 </a>
               </p>
@@ -108,7 +110,35 @@ export default function DocsPage() {
             <p className="t-small muted">Clearance is distributed through an install link for Codegeist 2026.</p>
           </Part>
 
-          <Part id="first-run" title="First run">
+          <Part id="web" title="Sign in on the web">
+            <ol>
+              <li>
+                Choose <strong>{PRIMARY}</strong> and approve the access Clearance asks for. If your account is on more than one site, pick
+                the site in the desk&apos;s header.
+              </li>
+              <li>
+                Pick a project and a version. The brief is read live from your site, as you, so you see only what you can already see in
+                Jira.
+              </li>
+              <li>
+                Waive a signal, ask its owner to waive it, or file the verdict. Each is signed with your Atlassian account and lands on the
+                same record the Jira desk shows, with the same comments and Confluence pages.
+              </li>
+            </ol>
+            <p>
+              The website keeps no database. Your sign-in is an encrypted, http-only cookie, and every request goes to Clearance on your
+              site, which checks who you are with Atlassian before it reads anything. If Clearance is not on your site yet, the desk says so
+              and links to the install.
+            </p>
+            <p>
+              <a className="btn btn--primary" href={SIGN_IN_HREF}>
+                {PRIMARY}
+                <Arrow />
+              </a>
+            </p>
+          </Part>
+
+          <Part id="first-run" title="Clearance in Jira">
             <p>
               Open any project and choose <strong>Clearance</strong> in the sidebar. The release desk loads the soonest unreleased version.
               Pick another one from the version menu.
@@ -417,6 +447,10 @@ export default function DocsPage() {
               Ask it “What is waiting on me?” and it lists the waiver requests and sign-offs that name you. You answer them in Jira.
             </p>
             <p>The same five tools are exposed over MCP, so Clearance answers in any MCP client connected to your Atlassian site.</p>
+            <p>
+              The desk on this website has its own chat beside the brief. It answers from the live brief you have open, and it cannot file
+              anything: filing is a button, signed by you.
+            </p>
           </Part>
 
           <Part id="settings" title="Settings">

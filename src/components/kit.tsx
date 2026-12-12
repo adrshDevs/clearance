@@ -2,7 +2,11 @@ import type { ReactNode } from "react";
 
 export const INSTALL_URL = process.env.NEXT_PUBLIC_INSTALL_URL ?? "";
 
-export const PRIMARY = "Add Clearance to Jira";
+/* The website is the release desk: people sign in with Atlassian and work on their own site's releases.
+   Clearance itself is installed once per site, by an admin, and that install is what the website talks to. */
+export const PRIMARY = "Sign in with Atlassian";
+export const SIGN_IN_HREF = "/api/auth/login?returnTo=/desk";
+export const INSTALL_LABEL = "Add Clearance to your site";
 export const INSTALL_HREF = INSTALL_URL || "/docs#install";
 
 export function Arrow() {
@@ -37,15 +41,16 @@ const WORDS = [
   ["gate", "Gate"],
   ["desk", "Desk"],
   ["rules", "Rules"],
+  ["start", "Get started"],
   ["faq", "Questions"],
 ] as const;
 
 const DOCS_MENU = [
   {
-    group: "Set up",
+    group: "Get started",
     links: [
-      ["/docs#install", "Install", "Add it to your Jira site"],
-      ["/docs#first-run", "First run", "Open the release desk"],
+      ["/docs#install", "Add it to your site", "Once, by a site admin"],
+      ["/docs#web", "Sign in on the web", "Your releases, live"],
       ["/docs#gate", "Deploy gate", "Stop a build on a No-go"],
     ],
   },
@@ -100,9 +105,9 @@ export function SiteNav({ page }: { page: Page }) {
         </nav>
         <div className="nav__actions">
           <a className="nav__link" href="/desk">
-            Sample desk
+            Your desk
           </a>
-          <a className="btn btn--primary" href={INSTALL_HREF}>
+          <a className="btn btn--primary" href={SIGN_IN_HREF}>
             {PRIMARY}
             <Arrow />
           </a>
@@ -141,9 +146,11 @@ export function SiteFooter({ page }: { page: Page }) {
         <div className="closing__cta close--type">
           <div className="section-head">
             <h2 id="close-h">Check your next release before the tag</h2>
-            <p className="t-small muted">Runs on Atlassian Forge, inside your Jira site.</p>
+            <p className="t-small muted">
+              Sign in with your Atlassian account. Not on your site yet? <a href={INSTALL_HREF}>{INSTALL_LABEL}</a>.
+            </p>
           </div>
-          <a className="btn btn--primary btn--xl btn--wide" href={INSTALL_HREF}>
+          <a className="btn btn--primary btn--xl btn--wide" href={SIGN_IN_HREF}>
             {PRIMARY}
             <Arrow />
           </a>
@@ -152,7 +159,7 @@ export function SiteFooter({ page }: { page: Page }) {
           <div className="grid">
             <div className="span-4 stack-4">
               <Logo href={home ? "#top" : "/"} className="footer__mark" />
-              <p className="footer__lede">The release desk for Jira teams.</p>
+              <p className="footer__lede">The release desk for Jira teams, on the web and inside Jira.</p>
             </div>
             <FooterCol
               title="Product"
@@ -166,17 +173,18 @@ export function SiteFooter({ page }: { page: Page }) {
             <FooterCol
               title="Docs"
               links={[
-                ["/docs#install", "Install"],
-                ["/docs#first-run", "First run"],
+                ["/docs#install", "Add it to your site"],
+                ["/docs#web", "Sign in on the web"],
                 ["/docs#gate", "Gate setup"],
                 ["/docs#scoring", "Scoring rules"],
               ]}
             />
             <FooterCol
-              title="Try it"
+              title="Use it"
               more
               links={[
-                ["/desk", "Sample desk"],
+                ["/desk", "Your desk"],
+                ["/desk?sample=1", "Try a sample company"],
                 ["/docs#rovo", "Rovo and MCP"],
               ]}
             />

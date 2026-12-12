@@ -61,6 +61,7 @@ export function LiveDesk({
   const [desk, setDesk] = useState<LiveDeskView | null>(null);
   const [loadingBrief, setLoadingBrief] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notInstalled, setNotInstalled] = useState(false);
   const [lens, setLens] = useState("version");
   const [waiveSignal, setWaiveSignal] = useState<Signal | null>(null);
   const [fileOpen, setFileOpen] = useState(false);
@@ -73,7 +74,8 @@ export function LiveDesk({
     void clearance<Answer & { projects?: Project[] }>("listProjects").then((answer) => {
       if (!live) return;
       if (!answer.ok) {
-        setError(answer.error ?? "Clearance could not list the projects on this site.");
+        if (answer.notInstalled) setNotInstalled(true);
+        else setError(answer.error ?? "Clearance could not list the projects on this site.");
         setProjects([]);
         return;
       }
@@ -294,7 +296,23 @@ export function LiveDesk({
           </div>
         ) : null}
 
-        {snapshot && desk ? (
+        {notInstalled ? (
+          <div className={`${column} py-16`}>
+            <h1 className="text-[20px] leading-7 font-medium text-ink">Clearance is not on {site?.name ?? "this site"} yet</h1>
+            <p className="mt-2 max-w-[60ch] text-text-2">
+              The desk reads your releases through Clearance on your Atlassian site. A site admin adds it once, for Jira and Confluence.
+              If it was just added, open Clearance in any Jira project once, then come back.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a href="/docs#install" className="k-btn k-btn--accent k-btn--md">
+                Add Clearance to your site
+              </a>
+              <button type="button" onClick={onShowSample} className="k-btn k-btn--ghost k-btn--md">
+                Try a sample company
+              </button>
+            </div>
+          </div>
+        ) : snapshot && desk ? (
           <div className={loadingBrief ? "opacity-60 transition-opacity" : "transition-opacity"}>
             <BriefView
               snapshot={snapshot}

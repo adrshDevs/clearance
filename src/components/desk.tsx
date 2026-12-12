@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { answerQuestion } from "../../forge/src/engine/agent";
 import Link from "next/link";
 import { cn } from "cn";
@@ -138,6 +138,23 @@ export function Desk() {
         };
   const account = useSession();
   const [sampleWanted, setSampleWanted] = useState(false);
+  const [signInNote, setSignInNote] = useState<string | null>(null);
+
+  /* /desk?sample=1 opens the sample even when signed in; /desk?signin=… is the sign-in coming back with a problem */
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const notes: Record<string, string> = {
+      declined: "Sign-in was cancelled. Nothing was shared.",
+      expired: "That sign-in took too long or was started elsewhere. Try again.",
+      refused: "Atlassian did not accept the sign-in. Try again, or check the website's OAuth settings.",
+      failed: "Sign-in failed on the Clearance server. Try again.",
+    };
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the address once on mount
+    if (params.get("sample") === "1") setSampleWanted(true);
+    const reason = params.get("signin");
+    if (reason && notes[reason]) setSignInNote(notes[reason]);
+    if (params.has("signin") || params.has("sample")) window.history.replaceState(null, "", "/desk");
+  }, []);
   const [askOpen, setAskOpen] = useState(false);
   const [waiveSignal, setWaiveSignal] = useState<Signal | null>(null);
   const [fileOpen, setFileOpen] = useState(false);
@@ -341,6 +358,25 @@ export function Desk() {
       </aside>
 
       <main onDoubleClick={selectWholeKey} className="min-h-0 overflow-y-auto pb-24 scroll-quiet lg:pb-0">
+        {signInNote ? (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-b border-stamp-nogo/30 bg-stamp-nogo/10 px-4 py-2.5 text-stamp-nogo sm:px-6">
+            <p>{signInNote}</p>
+            <button type="button" className="k-btn k-btn--ghost" onClick={() => setSignInNote(null)}>
+              Dismiss
+            </button>
+          </div>
+        ) : null}
+        {account.state.status === "signed-out" && account.state.available ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-fill px-4 py-2.5 sm:px-6">
+            <p className="text-text-2">
+              This is <b className="font-medium text-ink">{company.name}</b>, a sample company. Sign in to see the releases on your own
+              Atlassian site.
+            </p>
+            <a href="/api/auth/login?returnTo=/desk" className="k-btn k-btn--accent">
+              Sign in with Atlassian
+            </a>
+          </div>
+        ) : null}
         {storageError ? (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stamp-nogo/30 bg-stamp-nogo/10 px-4 py-2.5 text-stamp-nogo sm:px-6">
             <p>The saved desk could not be read.</p>

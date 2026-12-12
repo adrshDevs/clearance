@@ -3,7 +3,7 @@ import { Longform, Part, SiteFooter, SiteNav } from "@/components/kit";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "What Clearance reads, what it stores, and what it writes back. Atlassian hosts it, and it makes no outbound calls.",
+  description: "What Clearance reads, what it stores, and what it writes back, in Jira and on this website. Your data stays on your Atlassian site.",
 };
 
 const SECTIONS = [
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       <main id="top">
         <Longform
           title="Your data stays on your site"
-          lead="Clearance is a Forge app hosted by Atlassian. It has no servers of its own, no outbound network access, and no analytics. The only part that answers from outside your site is the deploy gate, and only to requests that carry your token. This page says exactly what it touches."
+          lead="Clearance runs on Atlassian Forge, inside your site, and keeps its records there. This website is a desk onto it: it signs you in with Atlassian, keeps no database and no analytics, and passes each request to Clearance on your site, which checks who you are first. This page says exactly what each part touches."
           toc={SECTIONS}
         >
           <Part id="reads" title="What it reads">
@@ -32,7 +32,7 @@ export default function PrivacyPage() {
               Graph, where your site has them.
             </p>
             <p>
-              It reads when someone opens Clearance, and it reads as that person, with their permissions. The freeze banner reads as the
+              It reads when someone opens Clearance, in Jira or on this website, and it reads as that person, with their permissions. The freeze banner reads as the
               person looking at the page. The deploy gate reads as the admin who created its token. When someone releases a version in Jira,
               Clearance reads that version as the person who released it, to record its verdict. If a project switches on the hourly check,
               Clearance reads that project&apos;s releases due soon once an hour, as the admin who switched it on.
@@ -105,15 +105,32 @@ export default function PrivacyPage() {
           <Part id="ai" title="AI">
             <p>
               No model decides a verdict. The score comes from fixed rules you can read in the docs. The Rovo agent runs inside Atlassian Rovo,
-              explains the brief the rules produced, and can only file the verdict the brief already says, after you confirm it.
+              explains the brief the rules produced, and can only file the verdict the brief already says, after you confirm it. The chat on
+              this website answers from the brief you have open and cannot file or waive anything.
             </p>
           </Part>
 
           <Part id="website" title="This website">
+            <p>When you sign in with Atlassian:</p>
+            <ul>
+              <li>
+                Atlassian gives the website an access token for your account, limited to the scopes you approve. The website seals it with
+                AES-256-GCM into http-only cookies in your browser. Page scripts cannot read it, and the server stores nothing.
+              </li>
+              <li>
+                Each request goes from the website&apos;s server to Clearance on your site, with your token and a key only the website holds.
+                Clearance asks Atlassian whose token it is and whether it reaches your site, then acts as you. This check is the only call
+                Clearance makes outside your site, and it goes to Atlassian.
+              </li>
+              <li>
+                The website lists your sites and projects with the same token, so you can pick one. It does not copy them anywhere.
+              </li>
+              <li>Sign out removes the cookies. You can also revoke the website&apos;s access in your Atlassian account settings.</li>
+            </ul>
             <p>
-              This site sets no cookies and loads no trackers. The sample desk saves your waivers and filings in your browser&apos;s local
-              storage and nowhere else. Choose “Reset the sample” to clear them. The GitHub Action you download here talks only to your own
-              gate URL, and to GitHub when you ask it to post a check.
+              The site loads no trackers. Signed out, the sample desk saves your waivers and filings in your browser&apos;s local storage and
+              nowhere else; “Reset the sample” clears them. The GitHub Action you download here talks only to your own gate URL, and to
+              GitHub when you ask it to post a check.
             </p>
           </Part>
 
