@@ -455,3 +455,12 @@
 }
 .logo-tile > img { width: 16px; height: 16px; object-fit: contain; }
 .logo-tile__mask { --ic-s: 16px; width: 16px; height: 16px; }
+
+/* Get started: three numbered steps on hairlines, in the works list's type, under the section head */
+#start .grid { align-items: end; }
+.start__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6) var(--gutter); margin: var(--s-7) 0 0; padding: 0; list-style: none; }
+.start__steps li { padding-top: var(--s-4); border-top: 1px solid var(--line); }
+.start__n { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-bottom: var(--s-3); border-radius: 999px; font: 500 12px/1 var(--font-text); font-feature-settings: normal; color: var(--bg); background: var(--accent, #5ab9fc); }
+.start__steps h3 { font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em; color: var(--ink); }
+.start__steps p { margin-top: var(--s-2); font-size: var(--t-small); line-height: 1.55; color: color-mix(in oklab, var(--ink) 78%, var(--bg)); max-width: 44ch; }
+@media (max-width: 1023px) { .start__steps { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); } }

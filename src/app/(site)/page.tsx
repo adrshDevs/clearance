@@ -6,7 +6,7 @@
   Unslopped: no colour wash behind #desk, and #rules' figures stand still (no odometer roll on scroll)
 */
 import type { CSSProperties } from "react";
-import { Arrow, INSTALL_HREF, PRIMARY, SiteFooter, SiteNav } from "@/components/kit";
+import { Arrow, INSTALL_HREF, INSTALL_LABEL, PRIMARY, SIGN_IN_HREF, SiteFooter, SiteNav } from "@/components/kit";
 import { allSampleSnapshots, cartwheelSnapshots } from "../../../forge/src/engine/fixtures";
 import { formatCivil, formatWeekday, verdictLabel } from "../../../forge/src/engine/format";
 import { gateReport, gateText } from "../../../forge/src/engine/gate";
@@ -65,16 +65,20 @@ const FAQ = [
     "No. It reads Jira work items, Confluence pages, incidents and sign-offs. The gate gets the project, the version and the build, never the diff.",
   ],
   [
+    "Do we need to install anything?",
+    "Once. A site admin adds Clearance to Jira and Confluence. Then anyone on the site signs in here with their Atlassian account and sees exactly what they can see in Jira.",
+  ],
+  [
     "Where does Clearance keep our data?",
-    "In your Atlassian site. Clearance runs on Forge, keeps waivers and the gate log in Forge storage, and makes no outbound calls.",
+    "In your Atlassian site. Waivers, sign-offs and the gate log live in Forge storage there. This website keeps no database: your sign-in is an encrypted cookie, and every read runs as you.",
   ],
   [
     "Can someone ship past a no-go?",
     "Only with a waiver, signed by name with a written reason. A waiver from anyone but the owner stays on the brief as a dissent.",
   ],
   [
-    "Does the Rovo agent set the release verdict?",
-    "No. The score comes from fixed rules. The Rovo agent explains the brief and can file only the verdict the brief already gives.",
+    "Does the agent set the release verdict?",
+    "No. The score comes from fixed rules. The agent, here or in Rovo, explains the brief and can file only the verdict the brief already gives.",
   ],
   [
     "What does a hold mean?",
@@ -134,16 +138,17 @@ function Hero() {
           <div className="hero__text span-5">
             <h1 id="hero-h">The release desk for Jira teams</h1>
             <p className="hero__lead">
-              Clearance reads the work, decisions, incidents and sign-offs on a fix version and stamps it Clear, Hold or No-go. A
-              no-go fails the deploy step with HTTP 423.
+              Sign in with your Atlassian account and every unreleased version on your site is stamped Clear, Hold or No-go, from its
+              Jira work, Confluence decisions, incidents and sign-offs. Waive, sign off and file here or in Jira. A no-go fails the
+              deploy step with HTTP 423.
             </p>
             <div className="btn-row">
-              <a className="btn btn--primary" href={INSTALL_HREF}>
+              <a className="btn btn--primary" href={SIGN_IN_HREF}>
                 {PRIMARY}
                 <Arrow />
               </a>
-              <a className="btn btn--secondary" href="/desk">
-                Try the sample desk
+              <a className="btn btn--secondary" href="/desk?sample=1">
+                Try a sample company
               </a>
             </div>
           </div>
@@ -378,13 +383,13 @@ function Desk() {
       <div className="wrap">
         <div className="grid">
           <h2 id="desk-h" className="span-5">
-            Every unreleased version, stamped on one desk
+            Every unreleased version on your site, on one desk
           </h2>
           <p className="span-6 start-7">
-            Pick a version on the left. Its brief gives the verdict, the score, every signal with its source and owner, and the path to
-            Clear.{" "}
+            Pick a version. Its brief gives the verdict, the score, every signal with its source and owner, and the path to Clear, read
+            live from your site as you. A waiver or filing here is the same record Jira shows.{" "}
             <a className="link" href="/desk">
-              Open the desk
+              Open your desk
             </a>
           </p>
         </div>
@@ -669,7 +674,7 @@ function Works() {
         <div className="group">
           <div className="section-head">
             <h2 id="works-h">
-              Works where the release lives. <span className="muted">Jira, Confluence, Rovo and your CI.</span>
+              Works where the release lives. <span className="muted">On the web, in Jira, Confluence, Rovo and your CI.</span>
             </h2>
           </div>
           <div className="grid">
@@ -890,6 +895,49 @@ function Works() {
   );
 }
 
+const STEPS = [
+  ["Add Clearance to your site", "A site admin installs it once, for Jira and Confluence. It runs on Atlassian Forge, inside your site."],
+  ["Sign in with Atlassian", "Anyone on the site signs in here with their own account. Clearance reads as them, with their permissions."],
+  ["Clear your releases", "Pick a version, see what holds it, waive or sign off, and file the verdict. Jira and the deploy gate see it at once."],
+] as const;
+
+function Start() {
+  return (
+    <section id="start" aria-labelledby="start-h">
+      <div className="wrap">
+        <div className="grid">
+          <h2 id="start-h" className="span-5">
+            Your releases, live, in three steps
+          </h2>
+          <div className="span-6 start-7 stack-4">
+            <p className="t-lead muted">The website is your desk. Clearance on your site is what it talks to.</p>
+            <div className="btn-row">
+              <a className="btn btn--primary" href={SIGN_IN_HREF}>
+                {PRIMARY}
+                <Arrow />
+              </a>
+              <a className="btn btn--secondary" href={INSTALL_HREF}>
+                {INSTALL_LABEL}
+              </a>
+            </div>
+          </div>
+        </div>
+        <ol className="start__steps">
+          {STEPS.map(([title, line], index) => (
+            <li key={title}>
+              <span className="start__n" aria-hidden="true">
+                {index + 1}
+              </span>
+              <h3>{title}</h3>
+              <p>{line}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function FaqItem({ question, answer }: { question: string; answer: string }) {
   return (
     <div className="faq__item">
@@ -936,6 +984,7 @@ export default function Home() {
         <Desk />
         <Rules />
         <Works />
+        <Start />
         <Faq />
       </main>
       <SiteFooter page="home" />
