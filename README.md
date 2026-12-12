@@ -4,6 +4,11 @@
 
 Clearance is a release desk for Jira, built on Forge for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/). It reads everything around a Jira fix version: the work items, Confluence decisions and freezes, open incidents, sign-offs, and the goals, pull requests, and deployments in Teamwork Graph. It then stamps the version **Clear**, **Hold**, or **No-go**. Anyone can override a signal, but only with a waiver signed by their Atlassian account and a reason of at least 20 characters.
 
+It has two parts that share one engine and one set of records:
+
+- **The Forge app**, installed once per Atlassian site. It reads Jira, Confluence and Teamwork Graph as the person looking, scores, stores waivers and filings in Forge storage, and runs the deploy gate, triggers, Rovo agent and MCP server.
+- **The website**, a release desk on the web. People sign in with their Atlassian account (OAuth 2.0 3LO) and work on their own site's releases. Every request goes to the Forge app's web API on that site, which confirms who they are with Atlassian and runs the same resolver as the Jira screens, as them.
+
 **Category:** Apps for Software Teams.
 
 The case it is built for: CI is green, and the release still should not ship. In the Cartwheel Commerce sample, `storefront-release` build 7712 passed on main. The Black Friday release still has an open blocker, an open sev-1 on search, and an accepted peak-season freeze that covers its release date.
@@ -56,23 +61,50 @@ The case it is built for: CI is green, and the release still should not ship. In
 
 The verdict is never decided by a model. Rovo explains the brief and can file only the verdict the engine just computed. `record-clearance-decision` refuses unless `confirmVerdict` matches.
 
-## Try it without a Jira site
+## The website
 
-The website in this repo has a landing page, a sample desk, setup docs, and privacy notes. The sample desk runs the same engine as the Forge app on two fixed companies, and nothing leaves the browser.
+The website is the release desk on the web: landing, `/desk`, `/docs` and `/privacy`.
+
+- **Signed in**, `/desk` is your site's releases, live: pick a project and version, read the brief, waive or ask the owner to waive, and file the verdict, optionally with a Confluence decision page. These are the same records the Jira desk shows.
+- **Signed out**, `/desk` is a sample desk on two fixed companies that runs the same engine in the browser (`/desk?sample=1` opens it when signed in).
 
 ```bash
 npm install
+cp .env.example .env.local   # then fill it in, see below
 npm run dev
 ```
 
 Open [localhost:4317](http://localhost:4317).
+
+### How the website reaches your site
+
+```
+browser ──(sealed http-only cookie)──► website server (Next.js route handlers)
+                                          ├─ /api/auth/*      Sign in with Atlassian (OAuth 2.0 3LO)
+                                          ├─ /api/session     who is signed in, which sites
+                                          └─ /api/clearance   one action ──► Forge web API on that site
+                                                                              ├─ checks CLEARANCE_WEB_KEY
+                                                                              ├─ checks the person's token with api.atlassian.com
+                                                                              └─ runs the resolver as them (user impersonation)
+```
+
+The website keeps no database. Tokens are sealed with AES-256-GCM into http-only cookies and refreshed before they expire. The Forge app publishes its web API address as a project property (`clearance-web`, or `clearance-web-<environment>`) on install and whenever a desk is opened in Jira, and the website reads it from there.
+
+To set it up:
+
+1. Create an OAuth 2.0 (3LO) app at [developer.atlassian.com/console/myapps](https://developer.atlassian.com/console/myapps/). Add the classic scopes the website asks for (`SCOPES` in `src/lib/server/atlassian.ts`): Jira `read:jira-work`, `write:jira-work`, `read:jira-user`; Confluence `read:confluence-content.all`, `read:confluence-content.summary`, `read:confluence-space.summary`, `search:confluence`; User identity `read:me`, `read:account`. Register `http://localhost:4317/api/auth/callback` and your hosted `https://<domain>/api/auth/callback`.
+2. Put its client id and secret in `.env.local` as `ATLASSIAN_CLIENT_ID` and `ATLASSIAN_CLIENT_SECRET`, and `SESSION_SECRET` (`openssl rand -base64 48`).
+3. Pick a `CLEARANCE_WEB_KEY` (`openssl rand -hex 32`), put it in `.env.local`, and give the Forge app the same value: `forge variables set --encrypt -e production CLEARANCE_WEB_KEY <value>`, then deploy.
+4. Hosted, set `APP_URL` to the public address. Locally, `CLEARANCE_ENVIRONMENT=development` finds the development install, and `CLEARANCE_WEB_API_URL` pins one web API address.
+
+### The sample companies
 
 - **Cartwheel Commerce** ships its Black Friday release into its own peak-season freeze. 4.0 is No-go 8 while CI is green. The 3.9.2 search hotfix is held only by the sev-1 it fixes, and Sam Whitfield's waiver as incident commander makes it Clear.
 - **Northwind Payments** ships UPI retries into income-tax filing week. 2.4 is No-go 31. Priya Shah's waiver of her freeze makes it Hold, not Clear. Rohan Iyer's waiver of the same freeze leaves a dissent. 2.3.1 touches the ledger, so the gateway freeze does not apply, and it is Clear.
 
 Waive, ask the agent, and file in the sample desk. **Reset the sample** puts everything back.
 
-Set `NEXT_PUBLIC_INSTALL_URL` to the Forge installation link to point every **Install in Jira** button at it. Without it, the buttons go to the install section of the docs. Set `NEXT_PUBLIC_SITE_URL` to the public address when you host the site, so link previews resolve.
+Set `NEXT_PUBLIC_INSTALL_URL` to the Forge installation link to point every **Add Clearance to your site** button at it. Without it, the buttons go to the install section of the docs. Set `NEXT_PUBLIC_SITE_URL` to the public address when you host the site, so link previews resolve.
 
 ## Install the Forge app
 
@@ -188,7 +220,8 @@ The tests pin every sample verdict: Northwind 2.4 is No-go 31 and Priya's waiver
 | `forge/src/index.ts` | Resolvers, Rovo actions, the deploy gate, the JQL function, the version-released and freeze-label triggers, and the hourly check. |
 | `forge/src/frontend` | UI Kit: the desk, issue panel, releases overview, settings, the freeze block, and the freeze banner. |
 | `forge/skills`, `forge/prompts` | Rovo skills and the agent prompt. |
-| `src/app` | The website: landing, `/desk`, `/docs`, `/privacy`, and the action's files for download. |
+| `src/app` | The website: landing, `/desk`, `/docs`, `/privacy`, the action's files for download, and the `/api` route handlers. |
+| `src/lib/server` | The website's server side: sealed sessions, Atlassian OAuth, and the client for the Forge web API. |
 | `ci/github-action` | The GitHub Action. Plain JavaScript on Node 24, with no dependencies. |
 | `scripts/seed-site.mjs` | Seeds a site with both sample companies. |
 
@@ -209,4 +242,4 @@ The Codegeist deadline is 22 Dec 2026, 12:00 pm Pacific time, which is 23 Dec 20
 
 ## Stack
 
-Forge with UI Kit, `@forge/api`, `@forge/resolver`, `@forge/kvs`, Rovo, and MCP. The website is Next.js, React, TypeScript, Tailwind, and shadcn primitives. Scoring lives in `forge/src/engine` and both import it.
+Forge with UI Kit, `@forge/api`, `@forge/resolver`, `@forge/kvs`, Rovo, and MCP. The website is Next.js (route handlers for the server side), React, TypeScript, Tailwind, and shadcn primitives, with Atlassian OAuth 2.0 (3LO) for sign-in. Scoring lives in `forge/src/engine` and both import it.
