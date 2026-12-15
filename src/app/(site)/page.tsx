@@ -9,7 +9,7 @@ import type { CSSProperties } from "react";
 import { Arrow, INSTALL_HREF, INSTALL_LABEL, PRIMARY, SIGN_IN_HREF, SiteFooter, SiteNav } from "@/components/kit";
 import { allSampleSnapshots, cartwheelSnapshots } from "../../../forge/src/engine/fixtures";
 import { formatCivil, formatWeekday, verdictLabel } from "../../../forge/src/engine/format";
-import { gateReport, gateText } from "../../../forge/src/engine/gate";
+import { gateReport } from "../../../forge/src/engine/gate";
 import { pathToClear } from "../../../forge/src/engine/plan";
 import { assess } from "../../../forge/src/engine/score";
 import type { Verdict } from "../../../forge/src/engine/types";
@@ -21,12 +21,6 @@ const friday = cartwheelSnapshots[0];
 const brief = assess(friday);
 const path = pathToClear(brief, friday);
 const report = gateReport(brief, { pipeline: friday.ci.pipeline, build: "7712" }, { snapshot: friday });
-const owners = [...new Set(report.blocking.flatMap((block) => (block.owner ? [block.owner] : [])))];
-
-const logLines = gateText(report)
-  .split("\n")
-  .filter((line) => line && line !== "Blocking:" && !line.trimStart().startsWith("Next:"));
-const LOG = [...logLines.slice(0, 8), ...logLines.filter((line) => line.startsWith("Path to Clear:"))];
 
 const RANK: Record<Verdict, number> = { nogo: 0, hold: 1, clear: 2 };
 const VERSIONS = allSampleSnapshots
@@ -154,35 +148,100 @@ function PipeStep({ name, tool, cmd, time, state }: { name: string; tool: string
   );
 }
 
+/* the hero's brief card: why the run above stopped, one blocker per row with its owner, then the verdict */
+const HERO_BLOCKERS = brief.signals.filter((signal) => signal.effect === "nogo").slice(0, 3);
+
 function Hero() {
   return (
-    <section className="hero hero--split" data-enter aria-labelledby="hero-h">
+    <section className="hero hero--stack" data-enter aria-labelledby="hero-h">
       <div className="wrap">
-        <div className="hero-text grid hero__grid">
-          <div className="hero__text span-5">
-            <h1 id="hero-h">The release desk for Jira teams</h1>
-            <p className="hero__lead">
-              Sign in with your Atlassian account and every unreleased version on your site is stamped Clear, Hold or No-go, from its
-              Jira work, Confluence decisions, incidents and sign-offs. Waive, sign off and file here or in Jira. A no-go fails the
-              deploy step with HTTP 423.
+        <div className="hero-text stack-hero">
+          <div className="stack-hero__head">
+            <div className="stack-hero__title">
+            <p className="stack-hero__verdicts">
+              <span className="panel__status" data-v="clear">
+                Clear
+              </span>
+              <span className="panel__status" data-v="hold">
+                Hold
+              </span>
+              <span className="panel__status" data-v="nogo">
+                No-go
+              </span>
+              <span className="stack-hero__for">for every Jira release</span>
             </p>
-            <div className="btn-row">
-              <a className="btn btn--primary" href={SIGN_IN_HREF}>
-                {PRIMARY}
-                <Arrow />
-              </a>
-              <a className="btn btn--secondary" href="/desk?sample=1">
-                Try a sample company
-              </a>
+            <h1 id="hero-h">
+              Your pipeline checks the code. <span className="muted">Clearance checks the company.</span>
+            </h1>
+            </div>
+            <div className="stack-hero__side">
+              <p className="hero__lead">
+                Clearance reads the Jira work, Confluence decisions, incidents and sign-offs on a fix version and stamps it Clear, Hold
+                or No-go. A no-go fails the deploy step until someone fixes it or signs a waiver.
+              </p>
+              <div className="btn-row">
+                <a className="btn btn--primary" href={SIGN_IN_HREF}>
+                  {PRIMARY}
+                  <Arrow />
+                </a>
+                <a className="btn btn--secondary" href="/desk?sample=1">
+                  Try a sample company
+                </a>
+              </div>
             </div>
           </div>
           <div
-            className="hero__media span-6 start-7"
+            className="hero__media stack-hero__stage"
             role="img"
-            aria-label={`A CI run stopped at its Ask Clearance step: ${report.project} ${report.version} is ${verdictLabel(report.verdict)} at ${report.score}/100, and the log names each blocker and its owner.`}
+            aria-label={`A CI run stopped at its Ask Clearance step: ${report.project} ${report.version} is ${verdictLabel(report.verdict)} at ${report.score}/100. Beside it, the brief names each no-go and its owner.`}
           >
             <div className="stage">
-              <div className="at-rise fit" style={vars({ "--fit-max": "520px", "--ax": "max(24px, 50% - 260px)", "--ay": "48px", "--ay-sm": "20px" })}>
+              <div className="stack-hero__run">
+                <HeroRun />
+              </div>
+              <div className="stack-hero__brief">
+                <div className="ui ui-panel receipt">
+                  <div className="receipt__bar">
+                    <img className="ui-brand" src="/assets/icons/jira.svg" alt="" />
+                    <span className="receipt__crumb">
+                      {report.project} <i>/</i> <b>{report.version}</b>
+                    </span>
+                    <span className="ui-spacer" />
+                    Brief
+                  </div>
+                  <ul className="receipt__rows">
+                    {HERO_BLOCKERS.map((signal) => (
+                      <li className="receipt__row" key={signal.id}>
+                        <img className="ui-brand" src={`/assets/icons/${signal.sourceLabel.startsWith("Confluence") ? "confluence" : "jira"}.svg`} alt="" />
+                        <span className="receipt__what">
+                          <b>{signal.title}</b>
+                          <span>{signal.owner ? `Owner: ${signal.owner.name}` : signal.sourceLabel}</span>
+                        </span>
+                        <span className="receipt__pts" data-v="nogo">
+                          &minus;{signal.points}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="receipt__total" data-v={brief.verdict}>
+                    <span className="receipt__verdict">{verdictLabel(brief.verdict)}</span>
+                    <span className="receipt__score">
+                      {brief.score}
+                      <small>/100</small>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HeroRun() {
+  return (
                 <div className="ui ui-panel ui-pipe">
                   <div className="ui-pipe__head">
                     <svg className="ui-icon ui-pipe__branch" viewBox="0 0 16 16" aria-hidden="true">
@@ -222,27 +281,7 @@ function Hero() {
                     <PipeStep name="Ask Clearance" tool="/mark.svg" cmd="curl $CLEARANCE_URL" time="No-go" state="stop" />
                     <PipeStep name="Deploy" tool="/assets/ui/icons/kubernetes.svg" cmd="kubectl apply" time="Skipped" />
                   </ol>
-                  <div className="ui-pipe__log" aria-hidden="true">
-                    {LOG.map((line, i) => (
-                      <span className="ui-pipe__line" data-v={i === 0 ? "nogo" : undefined} key={line}>
-                        {line}
-                      </span>
-                    ))}
-                  </div>
                 </div>
-              </div>
-            </div>
-            <div className="ly-float">
-              <div className="ly-float__row">
-                <span className="ly-live">Told on Jira</span>
-                <span>{path.steps[0]?.issueKeys?.[0] ?? "CART-141"}</span>
-              </div>
-              <div className="ly-float__title">{owners.length} owners mentioned, each with their next step</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -287,8 +326,6 @@ function Gate() {
         <div
           className="frame frame--split span-6 start-7"
           data-visual
-          data-fx="grain-gradient"
-          data-fx-seed="41"
           role="img"
           aria-label="A GitHub Actions workflow with an Ask Clearance step added before Deploy, sending the Jira project CART and the fix version 4.0 Black Friday."
         >
