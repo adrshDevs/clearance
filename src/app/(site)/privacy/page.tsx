@@ -105,8 +105,15 @@ export default function PrivacyPage() {
           <Part id="ai" title="AI">
             <p>
               No model decides a verdict. The score comes from fixed rules you can read in the docs. The Rovo agent runs inside Atlassian Rovo,
-              explains the brief the rules produced, and can only file the verdict the brief already says, after you confirm it. The chat on
-              this website answers from the brief you have open and cannot file or waive anything.
+              explains the brief the rules produced, and can only file the verdict the brief already says, after you confirm it.
+            </p>
+            <p>
+              The chat on this website is a language model served by Groq. When you ask it something, the website&apos;s server sends Groq your
+              question, the last few messages, and the brief you have open: its verdict, signals, owners, sign-offs, waiver requests and recent
+              activity. It never sends your Atlassian token, and Clearance on your site never talks to Groq. The chat can propose a waiver, a
+              waiver request, a sign-off or filing the verdict. Nothing happens until you press Confirm, and then it goes through the same
+              signed-in path as the buttons on the desk. Only signed-in people can use it. If the server has no model key, the chat answers with
+              Clearance&apos;s own rules instead and nothing leaves the website.
             </p>
           </Part>
 

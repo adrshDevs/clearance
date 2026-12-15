@@ -112,6 +112,9 @@ export function LiveDesk({
   const [fileOpen, setFileOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(true);
   const [messages, setMessages] = useState<DeskMessage[]>([]);
+  const [thinking, setThinking] = useState(false);
+  /* the model behind the chat; when the server has none, the desk answers with Clearance's own rules */
+  const [agentLive, setAgentLive] = useState(true);
 
   /* the site's projects; the last one opened comes back first */
   useEffect(() => {
@@ -220,16 +223,81 @@ export function LiveDesk({
     setChatOpen(true);
   }
 
-  function ask(question: string) {
+  function say(message: Omit<DeskMessage, "id" | "at">) {
+    const at = new Date().toISOString();
+    setMessages((current) => [...current, { id: `${at}-${current.length}`, at, ...message }]);
+  }
+
+  /** Clearance's own rule-based answer, from the snapshot on the desk. */
+  function answerLocally(question: string) {
     if (!desk?.snapshot) return;
     const waivers = { [desk.snapshot.release.id]: desk.brief.waived.map((signal) => signal.waiver) };
     const reply = answerQuestion(question, [desk.snapshot], desk.snapshot.release.id, waivers);
-    const at = new Date().toISOString();
-    setMessages((current) => [
-      ...current,
-      { id: `${at}-you`, role: "you", text: question, at },
-      { id: `${at}-clearance`, role: "clearance", text: reply.text, skill: reply.skill, at },
-    ]);
+    say({ role: "clearance", text: reply.text, skill: reply.skill });
+  }
+
+  async function ask(question: string) {
+    if (!desk || thinking) return;
+    const turns = messages.map(({ role, text }) => ({ role, text }));
+    say({ role: "you", text: question });
+    if (!agentLive) {
+      answerLocally(question);
+      return;
+    }
+    const { snapshot: _snapshot, ...context } = desk;
+    void _snapshot;
+    setThinking(true);
+    try {
+      const response = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, turns, desk: context }),
+      });
+      const body = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        text?: string;
+        error?: string;
+        proposal?: { action: string; payload: Record<string, unknown>; summary: string };
+      };
+      if (response.status === 503) {
+        setAgentLive(false);
+        answerLocally(question);
+        return;
+      }
+      if (!body.ok) {
+        say({ role: "clearance", text: body.error ?? "The chat could not answer. Try again." });
+        return;
+      }
+      say({
+        role: "clearance",
+        text: body.text ?? "",
+        /* a proposal belongs to the version it was made on, even if the desk moves on before it is confirmed */
+        proposal: body.proposal
+          ? { ...body.proposal, payload: { ...body.proposal.payload, projectKey: desk.projectKey, versionId: desk.versionId }, state: "pending" }
+          : undefined,
+      });
+    } catch {
+      say({ role: "clearance", text: "The chat could not be reached. Try again." });
+    } finally {
+      setThinking(false);
+    }
+  }
+
+  function setProposalState(messageId: string, state: NonNullable<DeskMessage["proposal"]>["state"]) {
+    setMessages((current) =>
+      current.map((message) => (message.id === messageId && message.proposal ? { ...message, proposal: { ...message.proposal, state } } : message)),
+    );
+  }
+
+  async function decideProposal(messageId: string, confirm: boolean) {
+    const proposal = messages.find((message) => message.id === messageId)?.proposal;
+    if (!proposal || proposal.state !== "pending") return;
+    if (!confirm) {
+      setProposalState(messageId, "cancelled");
+      return;
+    }
+    setProposalState(messageId, "running");
+    setProposalState(messageId, (await act(proposal.action, proposal.payload)) ? "done" : "failed");
   }
 
   const snapshot = desk?.snapshot;
@@ -409,9 +477,12 @@ export function LiveDesk({
         <AgentPanel
           inputId="clearance-ask-live"
           messages={messages}
-          onAsk={ask}
+          onAsk={(question) => void ask(question)}
           suggestions={SUGGESTIONS}
           onClose={() => setChatOpen(false)}
+          badge={agentLive ? "Live · AI" : "Clearance rules"}
+          thinking={thinking}
+          onProposal={(messageId, confirm) => void decideProposal(messageId, confirm)}
         />
       </aside>
 

@@ -448,8 +448,10 @@ export default function DocsPage() {
             </p>
             <p>The same five tools are exposed over MCP, so Clearance answers in any MCP client connected to your Atlassian site.</p>
             <p>
-              The desk on this website has its own chat beside the brief. It answers from the live brief you have open, and it cannot file
-              anything: filing is a button, signed by you.
+              The desk on this website has its own chat beside the brief. It answers from the live brief you have open, and when you ask it to
+              waive a signal, ask an owner for a waiver, sign off, ask for a sign-off or file the verdict, it proposes the action with what it
+              will do and why. Nothing changes in Jira until you press Confirm, and then it is signed by you, exactly as if you had used the
+              button.
             </p>
           </Part>
 
