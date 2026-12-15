@@ -67,7 +67,16 @@ function scoreParts(brief: Brief): Part[] {
 }
 
 /** Where the release's 100 points went, as one bar with a legend. A legend entry jumps to its signals. */
-export function ScoreBreakdown({ brief, releaseId }: { brief: Brief; releaseId: string }) {
+export function ScoreBreakdown({
+  brief,
+  releaseId,
+  shown,
+}: {
+  brief: Brief;
+  releaseId: string;
+  /** the signal groups on screen under the current lens: only those can be jumped to */
+  shown: ReadonlySet<Effect>;
+}) {
   const parts = scoreParts(brief);
   const [hover, setHover] = useState<string | null>(null);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
@@ -92,11 +101,19 @@ export function ScoreBreakdown({ brief, releaseId }: { brief: Brief; releaseId: 
     document.getElementById(`signals-${target}`)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
   };
 
-  const summary = parts.map((part) => `${part.label} ${part.points}`).join(", ");
+  const summary = parts
+    .map((part) =>
+      part.id === "kept"
+        ? `${part.points} kept`
+        : part.id === "cap"
+          ? `${part.points} lost to the ${part.label.toLowerCase()}`
+          : `${part.points} lost to ${part.label.toLowerCase()} signals`,
+    )
+    .join(", ");
 
   return (
     <div className="mt-4" onPointerLeave={() => setHover(null)}>
-      <div role="img" aria-label={`Score out of 100: ${summary}`} className="flex h-2 gap-0.5">
+      <div role="img" aria-label={`${brief.score} out of 100: ${summary}`} className="flex h-2 gap-0.5">
         {parts.map((part, index) =>
           part.width > 0 ? (
             <span
@@ -130,7 +147,7 @@ export function ScoreBreakdown({ brief, releaseId }: { brief: Brief; releaseId: 
           const row = `flex h-6 items-center gap-1.5 rounded-md px-1.5 whitespace-nowrap transition-opacity duration-200 motion-reduce:transition-none data-[mark=off]:opacity-45`;
           return (
             <li key={part.id}>
-              {part.target ? (
+              {part.target && shown.has(part.target) ? (
                 <button
                   type="button"
                   data-mark={mark(part.id)}
@@ -241,7 +258,7 @@ export function ReleaseRecord({ brief, decision }: { brief: Brief; decision?: Re
           {events.map((event, index) => (
             <li key={event.id} className="relative flex gap-3 px-4 py-3">
               {index < events.length - 1 ? (
-                <span aria-hidden="true" className="absolute top-9 bottom-0 left-[25px] w-px bg-line" />
+                <span aria-hidden="true" className="absolute top-9 bottom-0 left-[25.5px] w-px bg-line" />
               ) : null}
               <span
                 aria-hidden="true"

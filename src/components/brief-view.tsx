@@ -92,7 +92,7 @@ export function BriefView({
           <p className="mt-4 max-w-[56ch] text-[15px] leading-[22px] text-pretty text-text-2">{brief.headline}</p>
         </div>
 
-        <ScoreBreakdown brief={brief} releaseId={snapshot.release.id} />
+        <ScoreBreakdown brief={brief} releaseId={snapshot.release.id} shown={new Set(visible.map((signal) => signal.effect))} />
 
         <dl className="mt-4 grid gap-3 border-y border-line py-2.5 leading-5 sm:grid-cols-3">
           <Fact label="Pipeline" note={snapshot.ci.detail}>
@@ -328,7 +328,7 @@ function LensChip({ active, onClick, children }: { active: boolean; onClick: () 
       aria-pressed={active}
       className={`h-6 shrink-0 rounded-md px-2 text-[13px] leading-4 font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
         active
-          ? "bg-harbor/12 text-[color-mix(in_oklab,#5ab9fc_82%,#e9edf3)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,#5ab9fc_34%,transparent)]"
+          ? "bg-harbor/12 text-[color-mix(in_oklab,var(--color-harbor)_82%,var(--color-ink))] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-harbor)_34%,transparent)]"
           : "text-mute shadow-[inset_0_0_0_1px_var(--color-line-2)] hover:bg-fill hover:text-ink"
       }`}
     >
