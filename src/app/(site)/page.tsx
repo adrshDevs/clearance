@@ -163,18 +163,6 @@ function Hero() {
       <div className="wrap">
         <div className="hero-text grid hero__grid">
           <div className="hero__text span-5">
-            <p className="hero__verdicts">
-              <span className="panel__status" data-v="clear">
-                Clear
-              </span>
-              <span className="panel__status" data-v="hold">
-                Hold
-              </span>
-              <span className="panel__status" data-v="nogo">
-                No-go
-              </span>
-              <span className="hero__for">for every Jira release</span>
-            </p>
             <h1 id="hero-h">
               Your pipeline checks the code. <span className="muted">Clearance checks the company.</span>
             </h1>
@@ -596,6 +584,18 @@ function Desk() {
             </div>
           </div>
         </div>
+        <p className="hero__verdicts desk__verdicts">
+          <span className="panel__status" data-v="clear">
+            Clear
+          </span>
+          <span className="panel__status" data-v="hold">
+            Hold
+          </span>
+          <span className="panel__status" data-v="nogo">
+            No-go
+          </span>
+          <span className="hero__for">for every Jira release</span>
+        </p>
       </div>
     </section>
   );

@@ -596,3 +596,6 @@ html[data-ground="ink"] .hero--split .hero__media {
   #agent .wrap > .gate__words { grid-column: 8 / span 5; grid-row: 1; }
   #agent .wrap > .agent__frame { grid-column: 1 / span 6; grid-row: 1; }
 }
+
+/* the three verdicts, under the desk's window: what every version on it is stamped */
+.desk__verdicts { margin: 24px 0 0; }
