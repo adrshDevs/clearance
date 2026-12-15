@@ -16,8 +16,10 @@ export async function POST(request: Request) {
       ? body.turns.filter((turn): turn is Turn => Boolean(turn) && (turn.role === "you" || turn.role === "clearance") && typeof turn.text === "string")
       : [];
     const answer = await ask(desk, turns, question);
-    console.info(`[ask] ${answer.model}${answer.proposal ? ` proposed ${answer.proposal.action}` : ""} in ${Date.now() - started} ms`);
-    return json({ ok: true, ...answer });
+    console.info(`[ask] ${answer.model}${answer.offTopic ? " off-topic" : ""}${answer.proposal ? ` proposed ${answer.proposal.action}` : ""}, ${answer.tokens ?? "?"} tokens, in ${Date.now() - started} ms`);
+    const { tokens: _tokens, ...reply } = answer;
+    void _tokens;
+    return json({ ok: true, ...reply });
   } catch (error) {
     console.warn(`[ask] failed after ${Date.now() - started} ms: ${error instanceof Error ? error.message : String(error)}`);
     return problem(error);

@@ -229,11 +229,11 @@ export function LiveDesk({
   }
 
   /** Clearance's own rule-based answer, from the snapshot on the desk. */
-  function answerLocally(question: string) {
+  function answerLocally(question: string, skill?: string) {
     if (!desk?.snapshot) return;
     const waivers = { [desk.snapshot.release.id]: desk.brief.waived.map((signal) => signal.waiver) };
     const reply = answerQuestion(question, [desk.snapshot], desk.snapshot.release.id, waivers);
-    say({ role: "clearance", text: reply.text, skill: reply.skill });
+    say({ role: "clearance", text: reply.text, skill: skill ?? reply.skill });
   }
 
   async function ask(question: string) {
@@ -262,6 +262,11 @@ export function LiveDesk({
       if (response.status === 503) {
         setAgentLive(false);
         answerLocally(question);
+        return;
+      }
+      /* the model's free quota is used up for the moment: answer this one with Clearance's own rules */
+      if (response.status === 429) {
+        answerLocally(question, "Clearance rules · AI busy");
         return;
       }
       if (!body.ok) {
