@@ -1,159 +1,394 @@
+<div align="center">
+
+<img src="forge/assets/clearance.svg" alt="" width="64" height="64" />
+
 # Clearance
 
 **Your pipeline checks the code. Clearance checks the company.**
 
-Clearance is a release desk for Jira, built on Forge for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/). It reads everything around a Jira fix version: the work items, Confluence decisions and freezes, open incidents, sign-offs, and the goals, pull requests, and deployments in Teamwork Graph. It then stamps the version **Clear**, **Hold**, or **No-go**. Anyone can override a signal, but only with a waiver signed by their Atlassian account and a reason of at least 20 characters.
+A release desk for Jira and Confluence. It reads everything around a fix version and stamps it **Clear**, **Hold** or **No-go**, with a signed record of every exception.
 
-It has two parts that share one engine and one set of records:
+Built on Atlassian Forge for [Codegeist 2026](https://codegeist2026.devpost.com/) · Category: Apps for Software Teams
 
-- **The Forge app**, installed once per Atlassian site. It reads Jira, Confluence and Teamwork Graph as the person looking, scores, stores waivers and filings in Forge storage, and runs the deploy gate, triggers, Rovo agent and MCP server.
-- **The website**, a release desk on the web. People sign in with their Atlassian account (OAuth 2.0 3LO) and work on their own site's releases. Every request goes to the Forge app's web API on that site, which confirms who they are with Atlassian and runs the same resolver as the Jira screens, as them.
+[What it does](#what-it-does) · [Architecture](#architecture) · [Quick start](#quick-start) · [Install the Forge app](#install-the-forge-app) · [Deploy gate](#deploy-gate) · [Project structure](#project-structure)
 
-**Category:** Apps for Software Teams.
+</div>
 
-The case it is built for: CI is green, and the release still should not ship. In the Cartwheel Commerce sample, `storefront-release` build 7712 passed on main. The Black Friday release still has an open blocker, an open sev-1 on search, and an accepted peak-season freeze that covers its release date.
+---
+
+![The Clearance desk on the Northwind Payments sample: PAY 2.4 is No-go at 31 out of 100, with its Path to Clear and the chat beside it](docs/guide/img/desk.png)
+
+## Contents
+
+- [Why Clearance](#why-clearance)
+- [What it does](#what-it-does)
+- [How a verdict is made](#how-a-verdict-is-made)
+- [Architecture](#architecture)
+- [Where it shows up in Atlassian](#where-it-shows-up-in-atlassian)
+- [The website](#the-website)
+- [The chat agent](#the-chat-agent)
+- [Quick start](#quick-start)
+- [Environment variables](#environment-variables)
+- [Install the Forge app](#install-the-forge-app)
+- [Seed a test site](#seed-a-test-site)
+- [Deploy gate](#deploy-gate)
+- [Project structure](#project-structure)
+- [Tests and checks](#tests-and-checks)
+- [Security and privacy](#security-and-privacy)
+- [Limits](#limits)
+- [Stack](#stack)
+
+## Why Clearance
+
+CI can be green while a release still should not ship. The reasons live outside the code:
+
+- a sev-1 incident still open on a component the release touches
+- an accepted freeze in Confluence that covers the release date
+- a security sign-off nobody has given
+- a blocker that landed two days ago
+
+Clearance reads all of that from Jira, Confluence and Teamwork Graph, turns each risk into a **signal** with an owner and a next step, and gives the version one verdict.
+
+When someone ships anyway, they waive the signal with their Atlassian account and a reason of at least 20 characters. That waiver stays on the record.
+
+> In the Cartwheel Commerce sample, `storefront-release` build 7712 passed on main. The Black Friday release is still No-go: an open blocker, an open sev-1 on search, and an accepted peak-season freeze that covers its release date.
 
 ## What it does
 
-- **One verdict per unreleased version.** Each risk becomes a signal with a severity, a source, the person it names, and a next step. The score starts at 100. Any no-go caps it at 49, any hold caps it at 79, and under 70 is a hold. A green pipeline is shown as a fact and never adds points.
-- **Signed waivers.** A waiver is signed by the Atlassian account that files it, with a reason of at least 20 characters. If you waive a signal that names someone else, it still counts, but a dissent stays on the brief until that person waives it too.
-- **Ask the owner.** "Ask Priya Shah to waive" mentions her on the work item. She approves or declines on the desk, in her own name.
-- **Waivers that lapse.** A waiver covers the risk as it was. If a waived hold becomes a no-go, the waiver stops counting and the desk says why.
-- **Path to Clear.** Every no-go and hold, who owns it, and the score the release reaches when they are done. Untick what will not get done, and Clearance reruns the same rules to project the verdict.
-- **Sign-offs.** Security, on-call, or any role a project needs. The person named signs off or declines on the desk, and a decline holds the release.
-- **Waiting on you.** Every waiver request and sign-off that names you, across every project, in one list on the Clearance releases page. Approve, decline, or sign off right there, or on the work item Jira's mention notification sent you to. The requests you made are listed too, with each answer.
-- **The verdict at release.** When someone clicks Release in Jira, Clearance records the verdict the version had at that moment. If it shipped at Hold or No-go, Clearance says so in a comment on a work item in it. Released versions are listed with that verdict, and their work items keep showing it.
-- **Deploy gate.** A web trigger your CI calls before tagging. It answers 200 for Clear, 409 for Hold, and 423 for No-go, and every check is logged on the release desk. The GitHub Action in `ci/github-action` writes a job summary of blockers and owners and can post a check on the pull request. GitLab CI, Bitbucket Pipelines, and Jenkins get a curl step.
-- **It tells the owner.** When the gate stops a build, Clearance mentions the people who can clear each blocker on a work item in the version, as the app, once a day at most. The gate's answer lists who was told.
-- **Alerts when a release gets worse.** Switch on the hourly check in project settings, and Clearance re-scores releases due in the next two weeks. When one drops a verdict or a waiver lapses, it comments once on the work item behind the change, mentioning the release's watchers and the owners of what changed. The first look only takes note, and the same change is never told twice.
-- **Decision records.** Filing a verdict comments on a work item and can write a Confluence page with the verdict, the open signals, the waivers, and the sign-offs. You cannot file a softer verdict than the one on screen.
-- **What changed since you last looked.** The desk lists the signals that appeared, cleared, or changed since your last visit, with the points each one moved.
-- **Gate checks as Jira builds.** Each deploy gate check shows in the Development panel of the version's work items as a build: failed for Hold or No-go, successful for Clear, linked to the CI run when the pipeline sends one.
-- **Incidents from a service desk.** A project can also read incidents from other projects, such as the Jira Service Management project where incidents are raised. They count against a release when they touch its components.
-- **Jira permissions for waiving and filing.** A project can require the Clearance permissions *Waive Clearance signals* and *File Clearance verdicts*, granted in its permission scheme like any other Jira permission. The person named on a signal can always waive it.
-- **`issue in clearanceBlocking()`.** A JQL function for the work items holding back unreleased versions, for filters, boards, and dashboards. `clearanceBlocking("PAY")` narrows it to a project, and `clearanceBlocking("PAY", "2.4 Filing week")` to one version.
-- **The freeze page says what it blocks.** Every page labelled freeze gets a banner, for example "This freeze is blocking CART 4.0 Black Friday (No-go). 2 releases ship inside its window." It uses the desk's verdict, waivers included.
-- **What happened after release.** An incident opened in a release's first week, on a component it touched, goes on the release's record and shows under Recently shipped. Once resolved, it counts as a past miss for later releases that touch the same components.
-- **A token per pipeline.** CI tokens have names, can be limited to some projects, show when each was last used, and are revoked one at a time.
-- **Audit page.** A Jira admin can write a Confluence page with everything Clearance recorded between two days: what shipped and at what verdict, waivers with their reasons, filed verdicts, gate checks, and incidents after release.
+<table>
+<tr><td width="50%" valign="top">
 
-## Where it shows up
+**Decide**
+
+- **One verdict per unreleased version.** Clear, Hold or No-go, with a score out of 100.
+- **Path to Clear.** Every no-go and hold, who owns it, and the score the release reaches when they are done.
+- **What changed since you last looked.** The signals that appeared, cleared or moved, with their points.
+- **Sign-offs.** Security, on-call or any role a project needs. A decline holds the release.
+
+</td><td width="50%" valign="top">
+
+**Record**
+
+- **Signed waivers.** A waiver needs your account and a reason. A waiver of someone else's signal stays on the brief as a dissent.
+- **Ask the owner.** Clearance mentions them on the work item; they approve or decline in their own name.
+- **Waivers that lapse.** If a waived hold becomes a no-go, the waiver stops counting.
+- **Decision records.** Filing comments on a work item and can write a Confluence page. You cannot file a softer verdict than the one on screen.
+
+</td></tr>
+<tr><td valign="top">
+
+**Enforce**
+
+- **Deploy gate.** CI asks before it ships: `200` Clear, `409` Hold, `423` No-go.
+- **GitHub Action** with a job summary and an optional pull request check. Curl steps for GitLab, Bitbucket and Jenkins.
+- **Gate checks as Jira builds** in the Development panel.
+- **A token per pipeline**, limited to projects and revoked one at a time.
+
+</td><td valign="top">
+
+**Notify and report**
+
+- **Waiting on you.** Every waiver request and sign-off that names you, across projects.
+- **It tells the owner** when the gate stops a build, once a day at most.
+- **Hourly check.** Alerts when a release due soon gets worse.
+- **The verdict at release**, recorded when someone clicks Release, plus incidents in the week after.
+- **Audit page** in Confluence for any date range.
+
+</td></tr>
+</table>
+
+Also: the `issue in clearanceBlocking()` JQL function, a banner on every Confluence page labelled `freeze`, incidents read from a service desk project, and Jira permissions for who may waive and file.
+
+## How a verdict is made
+
+Rules decide the verdict, never a language model. The engine in [`forge/src/engine`](forge/src/engine) is pure TypeScript with no network access, and both the Forge app and the website import it.
+
+```mermaid
+flowchart LR
+    subgraph Sources["Read as the person looking"]
+        J["Jira<br/>work items, priorities,<br/>blockers, incidents"]
+        C["Confluence<br/>decision and freeze pages"]
+        G["Teamwork Graph<br/>goals, pull requests,<br/>deployments"]
+        S["Forge storage<br/>waivers, sign-offs,<br/>requests"]
+    end
+
+    J & C & G --> SNAP["Snapshot<br/>of the version"]
+    SNAP --> RULES["Rules<br/>one signal per risk"]
+    S --> RULES
+    RULES --> SIG["Signals<br/>no-go · hold · watch · support<br/>each with points, owner, next step"]
+    SIG --> SCORE["Score<br/>100 minus open points"]
+    SCORE --> V{"Verdict"}
+    V -->|"any no-go"| NOGO["No-go<br/>score capped at 49"]
+    V -->|"any hold, or score under 70"| HOLD["Hold<br/>score capped at 79"]
+    V -->|"otherwise"| CLEAR["Clear"]
+```
+
+- A waived signal stops counting, and the waiver is signed by whoever filed it.
+- A green pipeline is shown as a fact and never adds points.
+- The tests pin every sample verdict, so a rule change that moves one fails the build.
+
+## Architecture
+
+Clearance has two parts that share one engine and one set of records.
+
+| Part | Runs on | Job |
+| --- | --- | --- |
+| **Forge app** ([`forge/`](forge)) | Atlassian's Forge platform, installed once per site | Reads Jira, Confluence and Teamwork Graph as the person looking. Scores, stores waivers and filings in Forge storage. Runs the Jira and Confluence screens, the deploy gate, triggers, the Rovo agent and the MCP server. Exposes a web API for the website. |
+| **Website** ([`src/`](src)) | Next.js | The release desk on the web. People sign in with Atlassian and work on their own site's releases. Also the landing page, docs and privacy pages, and the chat agent. |
+
+```mermaid
+flowchart TB
+    subgraph Browser
+        UI["Desk UI<br/>React"]
+    end
+
+    subgraph Website["Website server · Next.js route handlers"]
+        AUTH["/api/auth/*<br/>Sign in with Atlassian"]
+        SESS["/api/session<br/>who, which sites"]
+        ACT["/api/clearance<br/>one desk action"]
+        ASK["/api/ask<br/>chat agent"]
+    end
+
+    subgraph Atlassian["Atlassian Cloud · your site"]
+        OAUTH["auth.atlassian.com<br/>api.atlassian.com"]
+        subgraph Forge["Clearance Forge app"]
+            WEB["Web API<br/>webtrigger"]
+            RES["Resolvers<br/>same as the Jira screens"]
+            ENGINE["Engine<br/>rules and score"]
+            KVS[("Forge storage")]
+        end
+        JIRA["Jira"]
+        CONF["Confluence"]
+        TWG["Teamwork Graph"]
+        SCREENS["Jira and Confluence screens,<br/>Rovo agent, MCP, deploy gate"]
+    end
+
+    GROQ["Groq<br/>language model"]
+    CI["CI pipeline"]
+
+    UI -- "sealed http-only cookie" --> AUTH & SESS & ACT & ASK
+    AUTH <--> OAUTH
+    ACT -- "user token + CLEARANCE_WEB_KEY" --> WEB
+    WEB -- "verify token" --> OAUTH
+    WEB --> RES
+    SCREENS --> RES
+    RES --> ENGINE
+    RES <--> KVS
+    RES -- "as the person" --> JIRA & CONF & TWG
+    ASK -- "question + open brief" --> GROQ
+    CI -- "CI token" --> SCREENS
+```
+
+### One desk action, end to end
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Person
+    participant B as Browser
+    participant W as Website server
+    participant A as Atlassian identity
+    participant F as Forge web API
+    participant J as Jira and Confluence
+
+    P->>B: Waive a signal on /desk
+    B->>W: POST /api/clearance {action, payload} + sealed cookie
+    W->>W: Unseal session, refresh token if near expiry
+    W->>F: POST {action, payload}, Bearer user token, x-clearance-key
+    F->>F: Check the website key (constant time)
+    F->>A: /me and accessible-resources for this token
+    A-->>F: account id, sites it can reach
+    F->>F: Run the whitelisted resolver as that person
+    F->>J: Read the version (as the person)
+    F->>F: Score, store the signed waiver
+    F-->>W: The updated desk view
+    W-->>B: JSON
+    B-->>P: New verdict, waiver in Activity
+```
+
+The website stores nothing. The Forge app keeps every record, so a waiver made on the web shows up in Jira immediately, and the reverse.
+
+The Forge app publishes its web API address as a Jira project property (`clearance-web`, or `clearance-web-<environment>` outside production). The website reads it from there. Locally, `CLEARANCE_WEB_API_URL` pins it instead.
+
+## Where it shows up in Atlassian
 
 | Surface | Forge module |
 | --- | --- |
 | Release desk on every project: verdict, signals, path to Clear, sign-offs, activity, sources | `jira:projectPage` |
-| Clearance panel on every work item: its release's verdict, the signals that name it, and anything waiting on you, or the verdict it shipped with | `jira:issuePanel` |
-| **Apps → Clearance releases**: what is waiting on you, every unreleased version across projects, and what shipped recently | `jira:globalPage` |
-| Clearance releases dashboard gadget | `jira:dashboardGadget` |
-| **Settings → Apps → Clearance**: CI tokens, the audit page, and setup checks | `jira:adminPage` |
-| **Project settings → Clearance**: who can waive and file, late-scope window, sign-offs, who Clearance tells, builds, page labels, spaces, incident type and projects, record space | `jira:projectSettingsPage` |
-| **Clearance freeze** block in Confluence: a structured freeze, constraint, or approval with its live impact on releases | `macro` |
-| Banner on every Confluence page labelled freeze | `confluence:pageBanner` |
+| Clearance panel on every work item | `jira:issuePanel` |
+| **Apps → Clearance releases**: waiting on you, every unreleased version, recently shipped | `jira:globalPage` |
+| Dashboard gadget | `jira:dashboardGadget` |
+| **Settings → Apps → Clearance**: CI tokens, audit page, setup checks | `jira:adminPage` |
+| **Project settings → Clearance**: policies, sign-offs, notices, labels, spaces, incident sources | `jira:projectSettingsPage` |
+| **Clearance freeze** block in Confluence | `macro` |
+| Banner on every Confluence page labelled `freeze` | `confluence:pageBanner` |
 | Deploy gate checks in the Development panel | `devops:buildInfoProvider` |
 | `clearanceBlocking()` in JQL | `jira:jqlFunction` |
-| *Waive Clearance signals* and *File Clearance verdicts* in permission schemes | `jira:projectPermission` |
-| Deploy gate for CI | `webtrigger` |
-| The hourly check of releases due soon | `scheduledTrigger` |
-| The verdict at release, recorded when a version is released or moved back | `trigger` on `avi:jira:released:version` and `avi:jira:unreleased:version` |
-| The banner follows the freeze label, and pages labelled before install are marked on install | `trigger` on `avi:confluence:added:label`, `avi:confluence:removed:label`, `avi:forge:installed:app`, and `avi:forge:upgraded:app` |
-| Clearance agent in Rovo, with three skills and five actions, including "what is waiting on me" | `rovo:agent`, `rovo:skill`, `action` |
+| *Waive Clearance signals* and *File Clearance verdicts* permissions | `jira:projectPermission` |
+| Deploy gate and the website's web API | `webtrigger` |
+| Hourly check of releases due soon | `scheduledTrigger` |
+| Verdict at release; freeze label changes; install and upgrade | `trigger` |
+| Clearance agent in Rovo, with three skills and five actions | `rovo:agent`, `rovo:skill`, `action` |
 | The same five actions as MCP tools | `rovo:mcp` |
-
-The verdict is never decided by a model. Rovo explains the brief and can file only the verdict the engine just computed. `record-clearance-decision` refuses unless `confirmVerdict` matches.
 
 ## The website
 
-The website is the release desk on the web: landing, `/desk`, `/docs` and `/privacy`.
+| Route | What it is |
+| --- | --- |
+| `/` | Landing page |
+| `/desk` | **Signed in:** your site's releases, live. Pick a project and version, read the brief, waive or ask the owner, sign off, file the verdict, and ask the chat. **Signed out:** a sample desk on two fixed companies, running the same engine in the browser. |
+| `/desk?sample=1` | The sample desk while signed in |
+| `/docs` | How to install and use Clearance |
+| `/privacy` | What is read, stored and sent where |
 
-- **Signed in**, `/desk` is your site's releases, live: pick a project and version, read the brief, waive or ask the owner to waive, and file the verdict, optionally with a Confluence decision page. These are the same records the Jira desk shows.
-- **Signed out**, `/desk` is a sample desk on two fixed companies that runs the same engine in the browser (`/desk?sample=1` opens it when signed in).
+| API route | Method | Does |
+| --- | --- | --- |
+| `/api/auth/login` | GET | Starts Sign in with Atlassian (OAuth 2.0 3LO) |
+| `/api/auth/callback` | GET | Checks the state, exchanges the code, seals the session |
+| `/api/auth/logout` | POST | Clears the session |
+| `/api/session` | GET, PATCH | Who is signed in and their sites; PATCH chooses a site |
+| `/api/clearance` | POST | Runs one whitelisted action on the chosen site, as the person |
+| `/api/ask` | POST | The chat agent's answer, and at most one proposed action |
+
+The live desk shows the last brief you opened straight away and refreshes it in the background. The backend reads Jira, Confluence and Teamwork Graph in parallel, so a brief takes about 2 seconds.
+
+## The chat agent
+
+The chat beside the live desk answers questions about the open project and release, and can **propose** actions. It never runs one by itself.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Person
+    participant D as Desk
+    participant W as /api/ask
+    participant G as Groq model
+    participant C as /api/clearance
+
+    P->>D: "Ask the owner of IBUY-9 to waive it, it's behind a flag"
+    D->>W: question + recent turns + open brief and project facts
+    W->>G: system rules + release data + tools
+    G-->>W: tool call request_waiver(signalId, reason)
+    W->>W: Check the signal exists and the reason is 20+ characters
+    W-->>D: answer + proposal
+    D-->>P: Proposal card with Confirm and Cancel
+    P->>D: Confirm
+    D->>C: requestWaiver, signed by the person
+    C-->>D: Updated desk
+```
+
+- **Scope.** It answers about the project, its work items, builds and deployments, Confluence decisions, the release verdict, and how Clearance works. Unrelated questions get one fixed reply.
+- **Grounded.** It answers from the data on the desk and is told never to invent a work item, page, person or date.
+- **Actions.** It can propose: waive a signal, ask for a waiver, sign off, ask for a sign-off, file the verdict. Nothing changes in Jira until you press Confirm.
+- **Resilient.** If a model is rate limited it tries the next one. If all are busy, or no key is set, the desk answers with Clearance's own rules.
+- **Private.** Only signed-in people can use it. Your Atlassian token never goes to the model.
+
+The sample desk never calls a model. Its chat uses Clearance's built-in rules.
+
+## Quick start
+
+**Prerequisites:** Node.js 22 or later, npm, and for the live desk an Atlassian Cloud site where you can install apps.
 
 ```bash
+git clone https://github.com/adrshDevs/clearance.git
+cd clearance
 npm install
-cp .env.example .env.local   # then fill it in, see below
+cp .env.example .env.local   # fill it in, see below
 npm run dev
 ```
 
 Open [localhost:4317](http://localhost:4317).
 
-### How the website reaches your site
+- **Without any keys**, `/desk` runs the sample companies in the browser.
+- **To use your own site**, set up sign-in:
 
-```
-browser ──(sealed http-only cookie)──► website server (Next.js route handlers)
-                                          ├─ /api/auth/*      Sign in with Atlassian (OAuth 2.0 3LO)
-                                          ├─ /api/session     who is signed in, which sites
-                                          └─ /api/clearance   one action ──► Forge web API on that site
-                                                                              ├─ checks CLEARANCE_WEB_KEY
-                                                                              ├─ checks the person's token with api.atlassian.com
-                                                                              └─ runs the resolver as them (user impersonation)
-```
+1. Create an **OAuth 2.0 (3LO)** app at [developer.atlassian.com/console/myapps](https://developer.atlassian.com/console/myapps/).
+   - Add the classic scopes listed in `SCOPES` in [`src/lib/server/atlassian.ts`](src/lib/server/atlassian.ts): `read:jira-work`, `write:jira-work`, `read:jira-user`, `read:confluence-content.all`, `read:confluence-content.summary`, `read:confluence-space.summary`, `search:confluence`, `read:me`, `read:account`.
+   - Register the callback `http://localhost:4317/api/auth/callback`, and `https://<your-domain>/api/auth/callback` when hosted.
+2. Put the client ID and secret in `.env.local`, and generate a session secret with `openssl rand -base64 48`.
+3. Generate a web key with `openssl rand -hex 32`. Put it in `.env.local` and give the Forge app the same value:
+   ```bash
+   forge variables set --encrypt -e production CLEARANCE_WEB_KEY <value>
+   ```
+4. [Install the Forge app](#install-the-forge-app) on your site, then sign in at `/desk`.
 
-The website keeps no database. Tokens are sealed with AES-256-GCM into http-only cookies and refreshed before they expire. The Forge app publishes its web API address as a project property (`clearance-web`, or `clearance-web-<environment>`) on install and whenever a desk is opened in Jira, and the website reads it from there.
+## Environment variables
 
-To set it up:
+All of these go in `.env.local`, which git ignores. [`.env.example`](.env.example) lists them with comments.
 
-1. Create an OAuth 2.0 (3LO) app at [developer.atlassian.com/console/myapps](https://developer.atlassian.com/console/myapps/). Add the classic scopes the website asks for (`SCOPES` in `src/lib/server/atlassian.ts`): Jira `read:jira-work`, `write:jira-work`, `read:jira-user`; Confluence `read:confluence-content.all`, `read:confluence-content.summary`, `read:confluence-space.summary`, `search:confluence`; User identity `read:me`, `read:account`. Register `http://localhost:4317/api/auth/callback` and your hosted `https://<domain>/api/auth/callback`.
-2. Put its client id and secret in `.env.local` as `ATLASSIAN_CLIENT_ID` and `ATLASSIAN_CLIENT_SECRET`, and `SESSION_SECRET` (`openssl rand -base64 48`).
-3. Pick a `CLEARANCE_WEB_KEY` (`openssl rand -hex 32`), put it in `.env.local`, and give the Forge app the same value: `forge variables set --encrypt -e production CLEARANCE_WEB_KEY <value>`, then deploy.
-4. Hosted, set `APP_URL` to the public address. Locally, `CLEARANCE_ENVIRONMENT=development` finds the development install, and `CLEARANCE_WEB_API_URL` pins one web API address.
-
-### The sample companies
-
-- **Cartwheel Commerce** ships its Black Friday release into its own peak-season freeze. 4.0 is No-go 8 while CI is green. The 3.9.2 search hotfix is held only by the sev-1 it fixes, and Sam Whitfield's waiver as incident commander makes it Clear.
-- **Northwind Payments** ships UPI retries into income-tax filing week. 2.4 is No-go 31. Priya Shah's waiver of her freeze makes it Hold, not Clear. Rohan Iyer's waiver of the same freeze leaves a dissent. 2.3.1 touches the ledger, so the gateway freeze does not apply, and it is Clear.
-
-Waive, ask the agent, and file in the sample desk. **Reset the sample** puts everything back.
-
-Set `NEXT_PUBLIC_INSTALL_URL` to the Forge installation link to point every **Add Clearance to your site** button at it. Without it, the buttons go to the install section of the docs. Set `NEXT_PUBLIC_SITE_URL` to the public address when you host the site, so link previews resolve.
+| Variable | Needed for | Notes |
+| --- | --- | --- |
+| `ATLASSIAN_CLIENT_ID`, `ATLASSIAN_CLIENT_SECRET` | Sign-in | From your OAuth 2.0 (3LO) app |
+| `SESSION_SECRET` | Sign-in | 32+ random characters; seals the session cookie |
+| `CLEARANCE_WEB_KEY` | Live desk | Must match the encrypted Forge variable of the same name |
+| `CLEARANCE_ENVIRONMENT` | Live desk | Which Forge environment to find: `production` (default) or `development` |
+| `CLEARANCE_WEB_API_URL` | Local testing | Pins the web API address instead of discovering it |
+| `APP_URL` | Hosting | The public address, so the OAuth callback matches |
+| `GROQ_API_KEY` | Chat agent | Without it, the chat answers with Clearance's rules |
+| `GROQ_MODEL` | Chat agent | Optional; defaults to `openai/gpt-oss-120b` |
+| `NEXT_PUBLIC_SITE_URL` | Hosting | For link previews |
+| `NEXT_PUBLIC_INSTALL_URL` | Hosting | Where **Add Clearance to your site** points |
+| `ATLASSIAN_SITE`, `ATLASSIAN_EMAIL`, `ATLASSIAN_API_TOKEN` | Seeding | A site admin's API token for `scripts/seed-site.mjs` |
+| `FORGE_EMAIL`, `FORGE_API_TOKEN` | Forge CLI | For `forge deploy` without an interactive login |
 
 ## Install the Forge app
 
-Judges install from the link on the Devpost submission. It installs the production environment. To build it from source instead:
+Judges install from the link on the Devpost submission, which installs the production environment. To build it from source:
 
 ```bash
 npm install -g @forge/cli
 cd forge
 npm install
-forge register            # gives the app your own id
+forge register                 # gives the app your own id
 forge deploy -e production
 forge install --site <your-site>.atlassian.net --product jira -e production
 forge install --site <your-site>.atlassian.net --product confluence -e production
 ```
 
-Install it in both products. Clearance reads Confluence for decisions and freezes, and the freeze block and the freeze banner live there. A new version that asks for more permissions waits for an admin to accept them, under **Settings → Apps → Manage apps** in each product, or with `forge install --upgrade`.
+Install it in both products: decisions and freezes live in Confluence. A version that asks for new permissions waits for an admin under **Settings → Apps → Manage apps**, or run `forge install --upgrade`.
 
 Then, in Jira:
 
-1. Open **Settings → Apps → Clearance**. The setup checks show what Clearance can see on the site. Create a CI token for each pipeline that should ask the deploy gate.
-2. Open a project and choose **Clearance** in the sidebar. If the project has no versions yet, choose **See an example**, then use **Viewing as** to play each person in Northwind Payments.
+1. Open **Settings → Apps → Clearance**. The setup checks show what Clearance can see. Create a CI token for each pipeline.
+2. Open a project and choose **Clearance** in its navigation (under **More** in the new Jira navigation). With no versions yet, choose **See an example**.
 3. Open any work item in an unreleased fix version to see its Clearance panel.
 
-To get the deploy gate address for an install:
+## Seed a test site
+
+A new site has nothing to judge. [`scripts/seed-site.mjs`](scripts/seed-site.mjs) builds sample companies on a site you administer: a project, components, versions, work items with blockers, links, labels and incidents, and a Confluence space with labelled decision pages. It reuses anything that already exists, so it is safe to run again.
 
 ```bash
-forge webtrigger create -f deploy-gate -s <your-site>.atlassian.net -p Jira -e production
+node --env-file=.env.local scripts/seed-site.mjs              # Cartwheel and Northwind
+node --env-file=.env.local scripts/seed-site.mjs cartwheel    # one company
+CLEARANCE_ENVIRONMENT=production node --env-file=.env.local scripts/seed-site.mjs intellibuy
 ```
 
-### Seed a test site
-
-A new site has nothing to judge. `scripts/seed-site.mjs` builds both sample companies on a site you administer. For each one it creates a project, components, three versions, work items with blockers, links, labels, and incidents, and a Confluence space with labelled decision pages. Cartwheel's freeze page uses the Clearance freeze block. The script reuses anything that already exists, so it is safe to run again.
-
-```bash
-node --env-file=.env.local scripts/seed-site.mjs             # both companies
-node --env-file=.env.local scripts/seed-site.mjs cartwheel   # one company
-CLEARANCE_ENVIRONMENT=production node --env-file=.env.local scripts/seed-site.mjs cartwheel
-```
-
-`.env.local` needs `ATLASSIAN_SITE`, `ATLASSIAN_EMAIL` (or `FORGE_EMAIL`), and `ATLASSIAN_API_TOKEN` for a site admin. The freeze block is bound to one Forge environment. `CLEARANCE_ENVIRONMENT` (default `development`) picks which one, and re-running with another value rebinds the existing page.
+| Company | Story |
+| --- | --- |
+| **Cartwheel Commerce** | Ships its Black Friday release into its own peak-season freeze. 4.0 is No-go 8 while CI is green. |
+| **Northwind Payments** | Ships UPI retries into income-tax filing week. 2.4 is No-go 31; the freeze owner's waiver makes it Hold, not Clear. |
+| **IntelliBuy** | A visual product reviewer (React, FastAPI, Gemini) shipping price alerts with a sev-1 open and a December freeze. Only seeded when named. |
 
 Two things to know about a freshly seeded site:
 
-- Jira cannot backdate when a work item was created, so every open item also reads as "landed in the last two days" for its first 48 hours. The verdicts settle after that.
-- Everyone the seed names in Confluence (Priya Shah, Marcus Bell, Ana Costa) is a name in page text, not a Jira account. Clearance cannot notify them, so the desk does not offer to ask them. Waive those signals yourself, with a reason. The assigned work items, the incidents, and the owner of the Cartwheel freeze block are all the account that ran the seed, so that account can waive or sign them.
+- Jira cannot backdate work items, so every open item reads as "landed in the last two days" for its first 48 hours.
+- People named in Confluence page text are not Jira accounts, so Clearance cannot notify them. Waive those signals yourself.
 
 ## Deploy gate
 
-Store the gate URL and the token as CI secrets named `CLEARANCE_URL` and `CLEARANCE_TOKEN`. On GitHub, copy `ci/github-action` into `.github/actions/clearance` and add a step before the one that deploys:
+```mermaid
+sequenceDiagram
+    participant CI as CI pipeline
+    participant G as Clearance deploy gate
+    participant J as Jira
+    CI->>G: POST project, version, build + CI token
+    G->>G: Check the token and its projects
+    G->>J: Read the version and score it
+    G-->>CI: 200 Clear · 409 Hold · 423 No-go
+    G->>J: Log the check as a build, mention the owners of blockers
+```
+
+Store the gate URL and token as CI secrets `CLEARANCE_URL` and `CLEARANCE_TOKEN`. On GitHub, copy [`ci/github-action`](ci/github-action) into `.github/actions/clearance` and add a step before the one that deploys:
 
 ```yaml
 - name: Ask Clearance
@@ -164,12 +399,10 @@ Store the gate URL and the token as CI secrets named `CLEARANCE_URL` and `CLEARA
     project: CART
     version: 4.0 Black Friday
     # fail-on: nogo   # let a Hold through and stop only a No-go
-    # check: true     # also post a Clearance check on the pull request
+    # check: true     # also post a check on the pull request (needs checks: write)
 ```
 
-The action has no dependencies. It fails on Hold or No-go, writes a job summary with a table of blockers and owners, marks each blocker on the run, and sets the outputs `verdict`, `score`, `ship`, and `status`. With `check: true` it also posts a Clearance check on the pull request's head commit, which needs `permissions: checks: write`. `on-error: pass` lets a build through when Clearance cannot be reached. A wrong token or version always fails.
-
-Anywhere else, one curl call does it. The admin page and the docs have the same step for GitLab CI, Bitbucket Pipelines, and Jenkins, from `forge/src/engine/ci.ts`.
+The action has no dependencies. It writes a job summary of blockers and owners and sets the outputs `verdict`, `score`, `ship` and `status`. Anywhere else, one curl call does it:
 
 ```bash
 code=$(curl -sS -o clearance.txt -w '%{http_code}' -X POST -G "$CLEARANCE_URL" \
@@ -184,62 +417,129 @@ test "$code" = 200
 
 | Status | Meaning |
 | --- | --- |
-| 200 | Clear. Ship it. |
-| 409 | Hold. |
-| 423 | No-go. |
-| 401 | Missing or wrong token. |
-| 403 | The token does not cover that project. |
-| 400 | No project or version in the request. |
-| 404 | No such project or version. |
-| 500 | Clearance could not read Jira. |
+| `200` | Clear. Ship it. |
+| `409` | Hold |
+| `423` | No-go |
+| `401` | Missing or wrong token |
+| `403` | The token does not cover that project |
+| `400` | No project or version in the request |
+| `404` | No such project or version |
+| `500` | Clearance could not read Jira |
 
-The gate takes the fields as JSON or as query parameters. It answers JSON, or plain lines with `format=text`. The answer lists each no-go and hold, the person named on it, the next step, and `told`, the people Clearance mentioned on Jira. Clearance does not read the diff. The token is checked before anything else is read. The gate reads Jira as the admin who created the token.
+Get the gate address for an install with:
 
-Create a token per pipeline on the admin page, named after it, and limit it to the projects it deploys. A token is shown once, and Clearance keeps only a hash of it. The admin page lists each token with the release it last asked about, and revokes them one at a time. A token from before tokens had names keeps working as **Default**, covering every project, until you revoke it.
+```bash
+forge webtrigger create -f deploy-gate -s <your-site>.atlassian.net -p Jira -e production
+```
 
-Every check is logged on the release desk with the build number, and shows on the version's work items in Jira's Development panel as a build, failed for Hold or No-go. Send `url` (the CI run) and `repository` with the check, and the build links back to the run. The GitHub Action and the curl steps send both. A project can turn the builds off in its Clearance settings.
+A token is shown once, and Clearance keeps only a hash of it. The gate reads Jira as the admin who created the token.
+
+## Project structure
+
+```text
+clearance/
+├── forge/                        Forge app (the backend on each Atlassian site)
+│   ├── manifest.yml              modules, scopes, triggers, web triggers, Rovo agent
+│   ├── src/
+│   │   ├── engine/               pure TypeScript scoring engine, shared with the website
+│   │   │   ├── score.ts          signals, points and the verdict
+│   │   │   ├── plan.ts           Path to Clear
+│   │   │   ├── gate.ts           deploy gate answers
+│   │   │   ├── agent.ts          rule-based answers for the sample chat
+│   │   │   ├── fixtures.ts       the sample companies
+│   │   │   └── *.test.ts         engine tests
+│   │   ├── live.ts               Jira and Confluence reads, as the person looking
+│   │   ├── graph.ts              Teamwork Graph reads
+│   │   ├── service.ts            waivers, requests, sign-offs, filing, activity
+│   │   ├── store.ts              Forge storage
+│   │   ├── index.ts              resolvers, web API, deploy gate, triggers, JQL function
+│   │   └── frontend/             UI Kit screens: desk, panel, releases, settings, macro, banner
+│   ├── skills/                   Rovo skills
+│   └── prompts/                  Rovo agent prompt
+├── src/                          Website (Next.js)
+│   ├── app/
+│   │   ├── (site)/               landing, /docs, /privacy
+│   │   ├── (app)/desk/           the release desk
+│   │   └── api/
+│   │       ├── auth/             login, callback, logout
+│   │       ├── session/          who is signed in
+│   │       ├── clearance/        desk actions, forwarded to the Forge web API
+│   │       └── ask/              chat agent
+│   ├── components/
+│   │   ├── desk.tsx              sample desk, and the switch to the live desk
+│   │   ├── live-desk.tsx         live desk on your site
+│   │   ├── brief-view.tsx        verdict, signals, Path to Clear
+│   │   ├── agent-panel.tsx       chat panel and proposal cards
+│   │   └── account.tsx           sign-in control and site picker
+│   └── lib/server/
+│       ├── session.ts            AES-256-GCM sealed cookies
+│       ├── atlassian.ts          OAuth 2.0 (3LO) and token refresh
+│       ├── auth.ts               current session helpers
+│       ├── clearance.ts          web API discovery and calls
+│       └── agent.ts              chat agent: prompt, tools, model fallback
+├── ci/github-action/             the GitHub Action (Node 24, no dependencies)
+├── scripts/seed-site.mjs         seeds a site with sample companies
+├── docs/                         user guide and Devpost write-up
+└── .env.example                  every environment variable, documented
+```
 
 ## Tests and checks
 
 ```bash
-npm test          # 147 tests: engine, storage, the GitHub Action, and the CI steps
+npm test                    # 147 tests: engine, storage, the GitHub Action, CI snippets
 npm run lint
 npx tsc --noEmit
 cd forge && npm run typecheck
 ```
 
-The tests pin every sample verdict: Northwind 2.4 is No-go 31 and Priya's waiver makes it Hold, Cartwheel 4.0 is No-go 8 with a path that projects Clear, and the 3.9.2 hotfix is Clear 100 after the commander's waiver. They also cover lapsing waivers, dissents, sign-offs, the waiting-on-you queue, free-text date ranges, the freeze block, the decision record page, and the sample agent's refusal to invent an answer. The notice rules are pinned too: who gets mentioned for a blocked build, what counts as a release getting worse, and that a first look stays quiet. So are the build Jira receives for each check, the waive and file permission rules, what `clearanceBlocking()` returns, the freeze banner's wording, matching incidents to the week after a release, the audit page, and CI tokens. The GitHub Action runs against a stand-in gate, and every GitLab, Bitbucket, Jenkins, and shell step runs through `sh` and `curl`.
+The tests pin every sample verdict: Northwind 2.4 is No-go 31 and Priya's waiver makes it Hold, Cartwheel 4.0 is No-go 8 with a path that projects Clear, and the 3.9.2 hotfix is Clear 100 after the commander's waiver.
 
-## Layout
+They also cover:
+- lapsing waivers, dissents and sign-offs
+- the waiting-on-you queue, the freeze block, and decision record pages
+- notices and the gate's builds
+- `clearanceBlocking()`, the audit page and CI tokens
 
-| Path | What is in it |
-| --- | --- |
-| `forge/src/engine` | The scoring engine. Pure TypeScript with no network access, shared by the Forge app and the website. |
-| `forge/src/live.ts`, `forge/src/graph.ts` | Jira, Confluence, and Teamwork Graph reads, as the person looking. |
-| `forge/src/service.ts`, `forge/src/store.ts` | Waivers, requests, sign-offs, filing, the activity log, and Forge storage. |
-| `forge/src/index.ts` | Resolvers, Rovo actions, the deploy gate, the JQL function, the version-released and freeze-label triggers, and the hourly check. |
-| `forge/src/frontend` | UI Kit: the desk, issue panel, releases overview, settings, the freeze block, and the freeze banner. |
-| `forge/skills`, `forge/prompts` | Rovo skills and the agent prompt. |
-| `src/app` | The website: landing, `/desk`, `/docs`, `/privacy`, the action's files for download, and the `/api` route handlers. |
-| `src/lib/server` | The website's server side: sealed sessions, Atlassian OAuth, and the client for the Forge web API. |
-| `ci/github-action` | The GitHub Action. Plain JavaScript on Node 24, with no dependencies. |
-| `scripts/seed-site.mjs` | Seeds a site with both sample companies. |
+The GitHub Action runs against a stand-in gate. Every GitLab, Bitbucket, Jenkins and shell step runs through `sh` and `curl`.
+
+## Security and privacy
+
+- **Reads as you.** The Forge app reads Jira and Confluence with the signed-in person's permissions, so nobody sees more through Clearance than they could in Jira.
+- **No website database.** OAuth tokens are sealed with AES-256-GCM into http-only cookies and refreshed before they expire.
+- **Two checks on every web request.** The Forge web API needs both the website's shared key and a valid Atlassian token for a person who can reach that site. Only whitelisted actions run.
+- **Signed records.** Waivers, sign-offs and filings carry the Atlassian account that made them. Entries in the activity log are only ever added.
+- **CI tokens** are stored as hashes and scoped to projects.
+- **The chat** sends the open brief and your question to Groq from the website's server, never your token. Actions need your confirmation.
+
+The [privacy page](src/app/(site)/privacy/page.tsx) has the full detail.
 
 ## Limits
 
-- Goals, pull requests, and deployments come from Teamwork Graph. A site with no connected development tools shows those as empty, and the brief says so in a note.
+- Goals, pull requests and deployments come from Teamwork Graph. A site with no connected development tools shows them as empty, with a note.
 - Clearance reads up to 50 labelled Confluence pages and 200 work items per version.
-- A page labelled `decision` or `freeze` is found straight away. Without a label, it waits for Confluence search to index it.
-- The hourly check covers up to 20 projects and looks at 12 releases an hour across the site, the ones checked longest ago first. It reads as the admin who switched it on.
-- Release dates are calendar dates. A brief computed near midnight UTC can be a day off from a local calendar.
-- Confluence cannot read the app's Jira storage. The freeze banner and block use the verdict the Jira side last published to the project, which is at most 48 hours old. Past that, or for a freeze the desk has not read yet, they work the verdict out themselves, without the desk's waivers.
-- `clearanceBlocking()` returns up to 1,000 work items. Jira keeps its answer, and Clearance updates it when a verdict changes and once an hour.
-- A gate check shows as a build on up to 100 work items, blockers first.
-- An incident counts as after a release only if the release recorded its components, which releases shipped before this version did not.
+- Unlabelled decision pages wait for Confluence search to index them.
+- The hourly check covers up to 20 projects and 12 releases an hour.
+- Release dates are calendar dates, so a brief near midnight UTC can be a day off locally.
+- The Confluence freeze banner uses the verdict the Jira side last published, at most 48 hours old.
+- `clearanceBlocking()` returns up to 1,000 work items.
+- The chat shares one Groq key, so heavy use hits its rate limits and falls back to rule-based answers.
 - There is no Marketplace listing.
-
-The Codegeist deadline is 22 Dec 2026, 12:00 pm Pacific time, which is 23 Dec 2026, 1:30 am IST.
 
 ## Stack
 
-Forge with UI Kit, `@forge/api`, `@forge/resolver`, `@forge/kvs`, Rovo, and MCP. The website is Next.js (route handlers for the server side), React, TypeScript, Tailwind, and shadcn primitives, with Atlassian OAuth 2.0 (3LO) for sign-in. Scoring lives in `forge/src/engine` and both import it.
+| Layer | Technology |
+| --- | --- |
+| Atlassian app | Forge, UI Kit, `@forge/api`, `@forge/resolver`, `@forge/kvs`, Rovo, MCP |
+| Website | Next.js 16 route handlers, React 19, TypeScript, Tailwind CSS, shadcn primitives |
+| Sign-in | Atlassian OAuth 2.0 (3LO), AES-256-GCM sealed cookies |
+| Chat | Groq (OpenAI-compatible API) with tool calls |
+| Scoring | Pure TypeScript in `forge/src/engine`, shared by both parts |
+| CI | GitHub Action on Node 24; curl for everything else |
+
+---
+
+<div align="center">
+
+Built for Atlassian Codegeist 2026. The deadline is 22 Dec 2026, 12:00 pm Pacific time.
+
+</div>
