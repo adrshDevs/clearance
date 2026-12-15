@@ -195,13 +195,17 @@ export async function buildSnapshot(input: {
   const caller = input.caller;
   const settings = input.settings ?? DEFAULT_SETTINGS;
   const notes: string[] = [];
-  const project = await loadProject(input.projectKey, caller);
-  const versions = await loadVersions(input.projectKey, caller);
+  const issuesIn = (projectKey: string, versionId: string) =>
+    searchIssues(`project = ${projectKey} AND fixVersion = ${versionId} ORDER BY rank`, caller);
+  /* the reads that do not depend on each other go out together; with a version id, so does the work item search */
+  const early =
+    input.versionId && /^\d+$/.test(input.versionId) && /^[A-Z][A-Z0-9_]*$/i.test(input.projectKey) ? issuesIn(input.projectKey, input.versionId) : undefined;
+  early?.catch(() => undefined);
+  const [project, versions, baseUrl] = await Promise.all([loadProject(input.projectKey, caller), loadVersions(input.projectKey, caller), siteBase(caller)]);
   const version = findVersion(versions, input);
   if (!version) throw new NotFound(`No version named ${input.versionName ?? input.versionId} in ${input.projectKey}.`);
 
-  const baseUrl = await siteBase(caller);
-  const foundIssues = await searchIssues(`project = ${project.key} AND fixVersion = ${version.id} ORDER BY rank`, caller);
+  const foundIssues = await (early && version.id === input.versionId ? early : issuesIn(project.key, version.id));
   const mapped = foundIssues.issues.map((issue) => mapIssue(issue as JiraIssueRaw));
   for (const issue of mapped) {
     if (baseUrl) issue.url = `${baseUrl}/browse/${issue.key}`;
@@ -212,25 +216,19 @@ export async function buildSnapshot(input: {
   const knownComponents = [...new Set(issues.flatMap((issue) => issue.components))];
 
   const generatedAt = new Date().toISOString();
-  const { decisions, pages, lookup, pagesTruncated } = await loadDecisions(
-    {
-      project,
-      version,
-      versions,
-      knownComponents,
-      generatedAt,
-      settings,
-    },
-    notes,
-    caller,
-  );
-  const { incidents, history, seen, truncated: incidentsTruncated } = await loadIncidents(
-    { projectKey: project.key, also: settings.incidentProjects, versionKeys, incidentType: settings.incidentType, baseUrl },
-    notes,
-    caller,
-  );
-  const graph = await enrichIssues(openFirst(issues), input.cloudId, caller?.accountId ?? acting.getStore());
-  notes.push(...graph.notes);
+  /* Confluence, the incident search and the Teamwork Graph only need the work items, so they run side by side */
+  const decisionNotes: string[] = [];
+  const incidentNotes: string[] = [];
+  const [{ decisions, pages, lookup, pagesTruncated }, { incidents, history, seen, truncated: incidentsTruncated }, graph] = await Promise.all([
+    loadDecisions({ project, version, versions, knownComponents, generatedAt, settings }, decisionNotes, caller),
+    loadIncidents(
+      { projectKey: project.key, also: settings.incidentProjects, versionKeys, incidentType: settings.incidentType, baseUrl },
+      incidentNotes,
+      caller,
+    ),
+    enrichIssues(openFirst(issues), input.cloudId, caller?.accountId ?? acting.getStore()),
+  ]);
+  notes.push(...decisionNotes, ...incidentNotes, ...graph.notes);
   for (const issue of issues) {
     issue.goalIds = graph.goalIdsByIssueKey[issue.key] ?? [];
   }
@@ -592,12 +590,16 @@ async function loadDecisions(
 async function pagesByLabel(labels: string[], caller?: Caller): Promise<{ bodies: PageBody[]; truncated: boolean }> {
   const ids = new Set<string>();
   let truncated = false;
-  for (const label of labels) {
-    const response = await client(caller).requestConfluence(route`/wiki/rest/api/label?name=${label}&type=page&limit=50`);
-    if (response.status === 404) continue;
-    if (!response.ok) throw new Error(`Confluence ${response.status}: ${(await response.text()).slice(0, 120)}`);
-    const info = (await response.json()) as { associatedContents?: { results?: Array<{ contentId?: number | string }> } };
-    const results = info.associatedContents?.results ?? [];
+  const found = await Promise.all(
+    labels.map(async (label) => {
+      const response = await client(caller).requestConfluence(route`/wiki/rest/api/label?name=${label}&type=page&limit=50`);
+      if (response.status === 404) return [];
+      if (!response.ok) throw new Error(`Confluence ${response.status}: ${(await response.text()).slice(0, 120)}`);
+      const info = (await response.json()) as { associatedContents?: { results?: Array<{ contentId?: number | string }> } };
+      return info.associatedContents?.results ?? [];
+    }),
+  );
+  for (const results of found) {
     if (results.length >= 50) truncated = true;
     for (const item of results) {
       if (item.contentId !== undefined) ids.add(String(item.contentId));
@@ -671,12 +673,11 @@ async function confluenceUser(accountId: string, caller?: Caller): Promise<Perso
 }
 
 async function resolveOwners(snapshot: Snapshot, caller?: Caller): Promise<void> {
-  const found = new Map<string, Person | undefined>();
-  for (const decision of snapshot.decisions) {
-    if (decision.owner.accountId || decision.owner.name === "Page owner") continue;
-    const key = normalizePhrase(decision.owner.name);
-    if (!found.has(key)) found.set(key, await findUser(decision.owner.name, caller));
-    const user = found.get(key);
+  const named = snapshot.decisions.filter((decision) => !decision.owner.accountId && decision.owner.name !== "Page owner");
+  const names = new Map(named.map((decision) => [normalizePhrase(decision.owner.name), decision.owner.name]));
+  const found = new Map(await Promise.all([...names].map(async ([key, name]) => [key, await findUser(name, caller)] as const)));
+  for (const decision of named) {
+    const user = found.get(normalizePhrase(decision.owner.name));
     if (user?.accountId) decision.owner = { ...decision.owner, accountId: user.accountId };
   }
 }
