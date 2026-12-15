@@ -63,7 +63,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       className={`${display.variable} ${mono.variable}`}
       data-type="software"
       data-radius="sharp"
-      data-ground="sand"
+      data-ground="ink"
       data-buttons="arrow"
       data-motion=""
       suppressHydrationWarning

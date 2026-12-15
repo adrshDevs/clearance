@@ -518,3 +518,96 @@
 @media (min-width: 640px) { .trail__result .trail__step { padding-top: 32px; } }
 .trail__verdicts { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .trail__chip { height: 28px; padding: 0 10px; font-size: 14px; }
+
+/* ================================================================ control room: one dark ground, hairlines, no sand
+   The lit sand ground behind every product screen is replaced by the page's own dark (html[data-ground="ink"]):
+   panels and frames are a shade off the page with a faint dot grid and a 1px edge, every section shares the
+   page's ground with a hairline between them, and a card is one surface, its picture under a hairline instead
+   of a second, lighter box. The verdict colours stay the only colour on the page besides the accent. */
+html[data-ground="ink"] {
+  --ground-bg: #0d1118; --ground-surface: #131823; --ground-ink: #e9edf3; --ground-muted: #a3abb8; --ground-accent: #5ab9fc;
+  --cr-panel: #0c1016;
+  --cr-dots: radial-gradient(circle at 1px 1px, color-mix(in oklab, #e9edf3 10%, transparent) 1px, transparent 1.4px) 0 0 / 22px 22px;
+  --cr-light: radial-gradient(90% 70% at 50% 0%, color-mix(in oklab, #e9edf3 5%, transparent), transparent 70%);
+}
+
+/* every picture's ground: the dark panel, the dot grid, a top light, one edge */
+html[data-ground="ink"] :is(.panel:not(.panel--device), #works .panel__screen, .stack-hero__stage, #gate .frame--split),
+:root:has(meta[name="site-kind"][content="software"])[data-ground="ink"] .panel:not([data-fx], .panel--device) {
+  background-color: var(--cr-panel);
+  background-image: var(--cr-light), var(--cr-dots);
+  background-size: auto, 22px 22px;
+}
+html[data-ground="ink"] :is(.frame, .stack-hero__stage) { border: 1px solid var(--line); }
+html[data-ground="ink"] .panel::before { background: radial-gradient(ellipse 70% 62% at var(--vx, 50%) var(--vy, 62%), color-mix(in oklab, var(--cr-panel) 70%, transparent), transparent 72%); }
+
+/* one ground for the whole page: the surface bands and the questions' dusk take the page's colour, and a
+   hairline on the content column marks where a section starts */
+#top > section:is(.ground-surface, .bg-dusk) { --bg: var(--p-bg); --surface: var(--p-surface); background: var(--p-bg); }
+#top > section.bg-dusk > :is(canvas, .bg-layer) { display: none; }
+#top > section:not(.hero) { position: relative; }
+#top > section:not(.hero)::before {
+  content: ""; position: absolute; top: 0; left: max(var(--gut), (100% - var(--container, 1280px)) / 2); right: max(var(--gut), (100% - var(--container, 1280px)) / 2);
+  height: 1px; background: var(--line); pointer-events: none;
+}
+#top > section:not(.hero) { padding-block: 104px; }
+@media (max-width: 639px) { #top > section:not(.hero) { padding-block: 72px; } }
+
+/* a card is one surface: the same dark as the panels, one edge, the picture under a hairline */
+#works .card { --card: var(--cr-panel); background: var(--cr-panel); border-color: var(--line); box-shadow: none; }
+#works .card > .panel--flush::after { box-shadow: inset 0 1px 0 var(--line); }
+#works .card > .panel--device > .panel__screen::after { box-shadow: inset 0 1px 0 var(--line); }
+@media (max-width: 639px) { #works .card { --c-r: 14px; } }
+
+/* ---------------------------------------------------------------- the hero: words on top, the stopped run under them
+   The head row (the three verdicts, the h1 across eight columns, the lead and buttons on the right four), then one
+   wide stage: the CI run that stopped at Ask Clearance, and the brief beside it that says why. */
+main > .hero.hero--stack { height: auto; min-height: 0; padding: calc(var(--nav) + 56px) 0 0; }
+.hero--stack > .wrap { display: block; height: auto; }
+.stack-hero { display: grid; gap: 56px; }
+.stack-hero__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 24px; align-items: end; }
+.stack-hero__title { grid-column: 1 / span 8; display: grid; gap: 28px; }
+.stack-hero__verdicts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.stack-hero__verdicts .panel__status { height: 26px; padding: 0 9px; border-radius: 6px; font: 500 13px/1 var(--font-text); background: var(--tag-bg); color: var(--tag-text); }
+.stack-hero__for { margin-left: 6px; color: var(--muted); font-size: 15px; }
+.hero--stack h1 { margin: 0; font-size: clamp(40px, 3.6vw + 12px, 68px); line-height: 1.04; text-wrap: balance; }
+.hero--stack h1 .muted { color: var(--muted); }
+.stack-hero__side { grid-column: 9 / -1; display: grid; gap: 24px; padding-bottom: 6px; }
+.stack-hero__side .hero__lead { margin: 0; font-size: 17px; line-height: 1.55; color: color-mix(in oklab, var(--ink) 82%, var(--bg)); max-width: 44ch; }
+.stack-hero__side .btn-row { margin: 0; flex-wrap: wrap; }
+
+.stack-hero__stage { position: relative; height: 520px; overflow: hidden; border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 0 !important; }
+.stack-hero__stage > .stage { position: absolute; inset: 0; -webkit-mask: linear-gradient(to bottom, #000 78%, transparent); mask: linear-gradient(to bottom, #000 78%, transparent); }
+.stack-hero__run { position: absolute; left: 56px; top: 56px; width: min(560px, 52%); }
+.stack-hero__run > .ui { width: 100%; }
+.stack-hero__brief { position: absolute; right: 56px; top: 120px; width: min(420px, 38%); }
+.stack-hero__brief > .ui { width: 100%; }
+.stack-hero__brief .receipt__what b { font-weight: 500; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .stack-hero__title { grid-column: 1 / span 7; }
+  .stack-hero__side { grid-column: 8 / -1; }
+  .stack-hero__run { left: 32px; width: 54%; }
+  .stack-hero__brief { right: 32px; width: 40%; }
+}
+@media (max-width: 1023px) {
+  main > .hero.hero--stack { padding-top: calc(var(--nav) + 48px); }
+  .stack-hero { gap: 40px; }
+  .stack-hero__head { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .stack-hero__side { padding: 0; }
+  .stack-hero__stage { height: 460px; }
+  .stack-hero__run { left: 24px; top: 32px; width: min(520px, calc(100% - 48px)); }
+  .stack-hero__brief { right: 24px; top: 200px; width: min(400px, 60%); }
+}
+@media (max-width: 639px) {
+  main > .hero.hero--stack { padding-top: calc(var(--nav) + 32px); min-height: 0; display: block; }
+  .stack-hero { gap: 32px; }
+  .stack-hero__for { flex-basis: 100%; margin: 4px 0 0; }
+  .hero--stack h1 { font-size: 40px; line-height: 1.06; }
+  .stack-hero__side .hero__lead { font-size: 16px; }
+  .stack-hero__side .btn-row { flex-direction: column; align-items: stretch; width: 100%; }
+  .stack-hero__side .btn-row > .btn { justify-content: center; }
+  .stack-hero__stage { height: 380px; margin-inline: calc(-1 * var(--gut)); border-radius: 0; border-inline: 0 !important; }
+  .stack-hero__run { left: 16px; top: 24px; width: 440px; }
+  .stack-hero__brief { display: none; }
+  .stack-hero__run .ui-pipe__cmd { display: none; }
+}
