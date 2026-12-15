@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronDownIcon } from "lucide-react";
-import { effectLabel, formatTimestamp, formatWeekday, plural, verdictLabel } from "../../forge/src/engine/format";
+import { effectLabel, formatWeekday, plural, verdictLabel } from "../../forge/src/engine/format";
 import { pathToClear } from "../../forge/src/engine/plan";
 import { verdictFor } from "../../forge/src/engine/score";
 import type { Brief, CiStatus, ReleaseDecision, Signal, Snapshot } from "../../forge/src/engine/types";
+import { ReleaseRecord, ScoreBreakdown } from "@/components/brief-parts";
 import { Avatar, Chip, KeyText, toneInk, toneText } from "@/components/desk-ui";
 
 const ciText: Record<CiStatus, string> = {
@@ -42,8 +42,6 @@ export function BriefView({
 }) {
   const visible =
     lens === "version" ? brief.signals : brief.signals.filter((signal) => signal.issueKeys.includes(lens));
-  const waived =
-    lens === "version" ? brief.waived : brief.waived.filter((signal) => signal.issueKeys.includes(lens));
   const issue = snapshot.issues.find((item) => item.key === lens);
   const due = snapshot.release.releaseDate ? formatWeekday(snapshot.release.releaseDate) : "No date";
 
@@ -93,6 +91,8 @@ export function BriefView({
           </div>
           <p className="mt-4 max-w-[56ch] text-[15px] leading-[22px] text-pretty text-text-2">{brief.headline}</p>
         </div>
+
+        <ScoreBreakdown brief={brief} releaseId={snapshot.release.id} />
 
         <dl className="mt-4 grid gap-3 border-y border-line py-2.5 leading-5 sm:grid-cols-3">
           <Fact label="Pipeline" note={snapshot.ci.detail}>
@@ -150,54 +150,7 @@ export function BriefView({
           ))
         )}
 
-        {waived.length > 0 ? (
-          <details className="group k-panel mt-6 overflow-hidden">
-            <summary className="flex h-12 cursor-pointer list-none items-center gap-2 px-4 select-none hover:bg-fill [&::-webkit-details-marker]:hidden">
-              <span className="font-medium text-ink">Waived</span>
-              <span className="text-mute">{waived.length}</span>
-              <span className="flex-1" />
-              <ChevronDownIcon aria-hidden="true" strokeWidth={1.5} className="size-4 text-mute transition-transform group-open:rotate-180" />
-            </summary>
-            <ul>
-              {waived.map((signal) => (
-                <li key={signal.id} className="border-t border-line px-4 py-3">
-                  <p className="font-medium text-ink">
-                    <KeyText>{signal.title}</KeyText>
-                  </p>
-                  <p className="mt-0.5 flex items-start gap-2 text-text-2">
-                    <Avatar name={signal.waiver.actorName} size={20} className="mt-px" />
-                    <span>
-                      <span className="text-ink">{signal.waiver.actorName}:</span> <KeyText>{signal.waiver.reason}</KeyText>
-                    </span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
-
-        <section aria-label="Filed verdict" className="k-panel mt-6 overflow-hidden">
-          <div className="flex h-12 items-center gap-2 border-b border-line px-4">
-            <p className="font-medium text-ink">Filed slip</p>
-            <span className="flex-1" />
-            {decision ? <Chip tone={decision.verdict}>{verdictLabel(decision.verdict)}</Chip> : <Chip>Not filed</Chip>}
-          </div>
-          {decision ? (
-            <div className="px-4 py-3">
-              <p className="flex items-center gap-2 text-mute">
-                <Avatar name={decision.actorName} size={20} />
-                <span>
-                  <span className="text-ink">{decision.actorName}</span> · {decision.score}/100 · {formatTimestamp(decision.at)}
-                </span>
-              </p>
-              <p className="mt-2 max-w-[62ch] text-sm text-text-2">
-                <KeyText>{decision.note}</KeyText>
-              </p>
-            </div>
-          ) : (
-            <p className="px-4 py-3 text-mute">Nothing is filed. Filing records the current verdict. It does not let you pick a softer one.</p>
-          )}
-        </section>
+        <ReleaseRecord brief={brief} decision={decision} />
       </div>
     </article>
   );
@@ -301,7 +254,7 @@ function SignalGroup({
 }) {
   if (signals.length === 0) return null;
   return (
-    <section aria-label={effectLabel(effect)} className="k-panel mt-6 overflow-hidden">
+    <section id={`signals-${effect}`} aria-label={effectLabel(effect)} className="k-panel mt-6 scroll-mt-14 overflow-hidden">
       <div className="flex h-12 items-center gap-2 px-4">
         <Chip tone={effect}>{effectLabel(effect)}</Chip>
         <span className="text-mute">{plural(signals.length, "signal")}</span>
