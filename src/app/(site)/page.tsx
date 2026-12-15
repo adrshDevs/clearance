@@ -137,6 +137,8 @@ const HERO_LOG = [
     .filter((signal) => signal.effect === "nogo")
     .slice(0, 3)
     .map((signal) => `No-go  ${signal.title}${signal.owner ? `  (${signal.owner.name})` : ""}`),
+  `Hold   ${brief.counts.hold} more signals hold the release, ${brief.counts.watch} to watch`,
+  `Path to Clear: ${path.steps.length} steps. All done, it projects to ${verdictLabel(path.projected.verdict)} at ${path.projected.score}.`,
 ];
 
 /* three facts under the buttons, each true of the product: what a no-go answers, what it never reads, what a

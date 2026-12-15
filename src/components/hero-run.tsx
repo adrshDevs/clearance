@@ -91,8 +91,8 @@ export function HeroRun({
   return (
     <figure className="hero-run">
       <figcaption className="sr-only">{summary}</figcaption>
-      <div className="ui ui-panel ui-pipe" aria-hidden="true">
-        <div className="ui-pipe__head">
+      <div className="ui ui-panel ui-pipe">
+        <div className="ui-pipe__head" aria-hidden="true">
           <svg className="ui-icon ui-pipe__branch" viewBox="0 0 16 16">
             <circle cx="4.5" cy="3.5" r="1.5" />
             <circle cx="4.5" cy="12.5" r="1.5" />
@@ -116,13 +116,19 @@ export function HeroRun({
           </span>
         </div>
         <div className="ui-pipe__commit">
-          <span className="ui-avatar" data-tone="1">
+          <span className="ui-avatar" data-tone="1" aria-hidden="true">
             {lead}
           </span>
-          <span className="ui-pipe__msg">Release {release}</span>
-          <code className="ui-pipe__sha">{sha}</code>
+          <span className="ui-pipe__msg" aria-hidden="true">Release {release}</span>
+          <code className="ui-pipe__sha" aria-hidden="true">{sha}</code>
+          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm ui-pipe__btn hero-run__replay" onClick={play} disabled={!stopped} aria-label="Replay the run">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2.75 8a5.25 5.25 0 1 0 1.6-3.77M2.75 2.5v2.75H5.5" />
+            </svg>
+            Re-run
+          </button>
         </div>
-        <ol className="ui-pipe__steps">
+        <ol className="ui-pipe__steps" aria-hidden="true">
           {all.map((step, index) => {
             const state = stateOf(index);
             const time = state === "done" ? step.time : state === "stop" ? "No-go" : "";
@@ -130,7 +136,7 @@ export function HeroRun({
           })}
           <Step step={skipped} time={stopped ? "Skipped" : ""} />
         </ol>
-        <div className="ui-pipe__log" data-empty={lines === 0}>
+        <div className="ui-pipe__log" data-empty={lines === 0} aria-hidden="true">
           {log.slice(0, lines).map((line, index) => (
             <span className="ui-pipe__line" data-v={index === 0 ? "nogo" : undefined} key={line}>
               {line}
@@ -138,12 +144,6 @@ export function HeroRun({
           ))}
         </div>
       </div>
-      <button type="button" className="hero-run__replay" onClick={play} disabled={!stopped}>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M2.75 8a5.25 5.25 0 1 0 1.6-3.77M2.75 2.5v2.75H5.5" />
-        </svg>
-        Replay the run
-      </button>
     </figure>
   );
 }
