@@ -244,8 +244,37 @@ export function LiveDesk({
       answerLocally(question);
       return;
     }
-    const { snapshot: _snapshot, ...context } = desk;
-    void _snapshot;
+    /* the brief plus a compact view of what the project and version contain, never the whole snapshot */
+    const { snapshot, ...brief } = desk;
+    const context = {
+      ...brief,
+      facts: snapshot
+        ? {
+            projectLead: snapshot.project.lead?.name,
+            versionDescription: snapshot.release.description,
+            ci: snapshot.ci,
+            workItems: snapshot.issues.map((issue) => ({
+              key: issue.key,
+              summary: issue.summary,
+              type: issue.type,
+              status: issue.statusName,
+              priority: issue.priority,
+              assignee: issue.assignee?.name,
+              components: issue.components,
+            })),
+            decisions: snapshot.decisions.map((decision) => ({
+              title: decision.title,
+              kind: decision.kind,
+              status: decision.status,
+              summary: decision.summary,
+              owner: decision.owner.name,
+              window: decision.window,
+            })),
+            pullRequests: snapshot.pullRequests.map((pull) => ({ title: pull.title, issueKey: pull.issueKey, status: pull.status, author: pull.author.name })),
+            goals: snapshot.goals.map((goal) => goal.title),
+          }
+        : undefined,
+    };
     setThinking(true);
     try {
       const response = await fetch("/api/ask", {
