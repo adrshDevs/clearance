@@ -6,6 +6,7 @@
   Unslopped: no colour wash behind #desk, and #rules' figures stand still (no odometer roll on scroll)
 */
 import type { CSSProperties } from "react";
+import { HeroRun } from "@/components/hero-run";
 import { Arrow, INSTALL_HREF, INSTALL_LABEL, PRIMARY, SIGN_IN_HREF, SiteFooter, SiteNav } from "@/components/kit";
 import { allSampleSnapshots, cartwheelSnapshots } from "../../../forge/src/engine/fixtures";
 import { formatCivil, formatWeekday, verdictLabel } from "../../../forge/src/engine/format";
@@ -123,32 +124,13 @@ const GATE_FACTS: ReadonlyArray<readonly [string, ReadonlyArray<keyof typeof LOG
 ];
 
 const TICK = "m4.5 8.2 2.3 2.3 4.7-5";
-const CROSS = "M5.5 5.5l5 5M10.5 5.5l-5 5";
 
-function PipeStep({ name, tool, cmd, time, state }: { name: string; tool: string; cmd: string; time: string; state?: "done" | "stop" }) {
-  return (
-    <li className={state ? `ui-pipe__step is-${state}` : "ui-pipe__step"}>
-      <span className="ui-pipe__ico">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d={state === "stop" ? CROSS : TICK} />
-        </svg>
-      </span>
-      <span className="ui-pipe__name">
-        <span className="ui-pipe__tool" aria-hidden="true">
-          <img src={tool} alt="" />
-        </span>
-        <span className="ui-pipe__nm">{name}</span>
-      </span>
-      <code className="ui-pipe__cmd">{cmd}</code>
-      <span className="ui-pipe__time">{time}</span>
-      <span className="ui-pipe__bar">
-        <i />
-      </span>
-    </li>
-  );
-}
-
-/* the hero's log: the run's verdict, then each no-go with its owner, as the failed step prints them */
+/* the hero's run: the three steps that pass, the step that stops it, the one it skips, and its log */
+const HERO_STEPS = [
+  { name: "Checkout", tool: "/assets/ui/icons/git.svg", cmd: "git fetch --depth 1", time: "3s" },
+  { name: "Install", tool: "/assets/ui/icons/npm.svg", cmd: "npm ci", time: "41s" },
+  { name: "Test", tool: "/assets/ui/icons/nodejs.svg", cmd: "npm test", time: "1m 52s" },
+];
 const HERO_LOG = [
   `Clearance: ${verdictLabel(brief.verdict).toLowerCase()} at ${brief.score}/100. Do not ship this build.`,
   ...brief.signals
@@ -157,12 +139,20 @@ const HERO_LOG = [
     .map((signal) => `No-go  ${signal.title}${signal.owner ? `  (${signal.owner.name})` : ""}`),
 ];
 
+/* three facts under the buttons, each true of the product: what a no-go answers, what it never reads, what a
+   waiver leaves */
+const HERO_FACTS = [
+  ["423", "HTTP status on a no-go"],
+  ["0", "lines of code read"],
+  ["1", "signed record per waiver"],
+] as const;
+
 function Hero() {
   return (
-    <section className="hero hero--split" data-enter aria-labelledby="hero-h">
+    <section className="hero hero--run" data-enter aria-labelledby="hero-h">
       <div className="wrap">
-        <div className="hero-text grid hero__grid">
-          <div className="hero__text span-5">
+        <div className="hero-run-grid">
+          <div className="hero-run__copy">
             <h1 id="hero-h">
               Your pipeline checks the code. <span className="muted">Clearance checks the company.</span>
             </h1>
@@ -179,73 +169,31 @@ function Hero() {
                 Try a sample company
               </a>
             </div>
+            <dl className="hero-run__facts">
+              {HERO_FACTS.map(([figure, caption]) => (
+                <div key={caption}>
+                  <dt>{caption}</dt>
+                  <dd>{figure}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <div
-            className="hero__media span-6 start-7"
-            role="img"
-            aria-label={`A CI run stopped at its Ask Clearance step: ${report.project} ${report.version} is ${verdictLabel(report.verdict)} at ${report.score}/100, and the log names each no-go and its owner.`}
-          >
-            <div className="stage">
-              <div className="at-rise fit" style={vars({ "--fit-max": "540px", "--ax": "max(24px, 50% - 270px)", "--ay": "max(32px, 50% - 230px)", "--ay-sm": "20px" })}>
-                <HeroRun />
-              </div>
-            </div>
-          </div>
+          <HeroRun
+            repo="cartwheel/storefront"
+            branch="main"
+            build={report.build ?? "7712"}
+            release={report.version}
+            sha="9c41e2b"
+            lead={initials(friday.project.lead?.name ?? "Lena Ortiz")}
+            steps={HERO_STEPS}
+            stop={{ name: "Ask Clearance", tool: "/mark.svg", cmd: "curl $CLEARANCE_URL", time: "No-go" }}
+            skipped={{ name: "Deploy", tool: "/assets/ui/icons/kubernetes.svg", cmd: "kubectl apply", time: "Skipped" }}
+            log={HERO_LOG}
+            summary={`A CI run stopped at its Ask Clearance step: ${report.project} ${report.version} is ${verdictLabel(report.verdict)} at ${report.score}/100, and the log names each no-go and its owner.`}
+          />
         </div>
       </div>
     </section>
-  );
-}
-
-function HeroRun() {
-  return (
-                <div className="ui ui-panel ui-pipe">
-                  <div className="ui-pipe__head">
-                    <svg className="ui-icon ui-pipe__branch" viewBox="0 0 16 16" aria-hidden="true">
-                      <circle cx="4.5" cy="3.5" r="1.5" />
-                      <circle cx="4.5" cy="12.5" r="1.5" />
-                      <circle cx="11.5" cy="5" r="1.5" />
-                      <path d="M4.5 5v6M11.5 6.5c0 2.6-2.2 3.6-5.6 4.6" />
-                    </svg>
-                    <span className="ui-pipe__repo">cartwheel/storefront</span>
-                    <i className="ui-pipe__slash">/</i>
-                    <code className="ui-pipe__ref">main</code>
-                    <span className="ui-pipe__run">#{report.build}</span>
-                    <span className="ui-spacer" />
-                    <span className="ui-pipe__total">
-                      <svg className="ui-icon" viewBox="0 0 16 16" aria-hidden="true">
-                        <circle cx="8" cy="8.5" r="5.5" />
-                        <path d="M8 5.5v3l2 1.25M6.5 1.75h3" />
-                      </svg>
-                      <span>2m 37s</span>
-                    </span>
-                    <span className="ui-chip ui-chip--ink ui-pipe__chip" data-v="nogo">
-                      Stopped
-                    </span>
-                  </div>
-                  <div className="ui-pipe__commit">
-                    <span className="ui-avatar" data-tone="1">
-                      {initials(friday.project.lead?.name ?? "Lena Ortiz")}
-                    </span>
-                    <span className="ui-pipe__msg">Release {report.version}</span>
-                    <code className="ui-pipe__sha">9c41e2b</code>
-                    <span className="ui-btn ui-btn--ghost ui-btn--sm ui-pipe__btn">Re-run</span>
-                  </div>
-                  <ol className="ui-pipe__steps">
-                    <PipeStep name="Checkout" tool="/assets/ui/icons/git.svg" cmd="git fetch --depth 1" time="3s" state="done" />
-                    <PipeStep name="Install" tool="/assets/ui/icons/npm.svg" cmd="npm ci" time="41s" state="done" />
-                    <PipeStep name="Test" tool="/assets/ui/icons/nodejs.svg" cmd="npm test" time="1m 52s" state="done" />
-                    <PipeStep name="Ask Clearance" tool="/mark.svg" cmd="curl $CLEARANCE_URL" time="No-go" state="stop" />
-                    <PipeStep name="Deploy" tool="/assets/ui/icons/kubernetes.svg" cmd="kubectl apply" time="Skipped" />
-                  </ol>
-                  <div className="ui-pipe__log" aria-hidden="true">
-                    {HERO_LOG.map((line, i) => (
-                      <span className="ui-pipe__line" data-v={i === 0 ? "nogo" : undefined} key={line}>
-                        {line}
-                      </span>
-                    ))}
-                  </div>
-                </div>
   );
 }
 
