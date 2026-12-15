@@ -586,33 +586,33 @@ main > .hero.hero--run {
 .hero-run {
   --fx-bg: color-mix(in oklab, var(--ink) 6%, var(--p-bg)); --fx-surface: var(--p-surface); --fx-ink: var(--ink);
   --fx-muted: var(--muted); --fx-accent: var(--p-accent); --fx-accent-ink: var(--p-bg);
-  position: relative; margin: 0; display: grid; gap: 14px; justify-items: end;
+  position: relative; margin: 0; display: flex; flex-direction: column;
 }
 .hero-run::before {
   content: ""; position: absolute; inset: -56px -40px; z-index: -1; pointer-events: none;
   background: var(--cr-dots, none);
   -webkit-mask: radial-gradient(closest-side, #000 40%, transparent); mask: radial-gradient(closest-side, #000 40%, transparent);
 }
-.hero-run > .ui-pipe { width: 100%; max-width: 600px; }
-.hero-run .ui-pipe__log { display: block; min-height: 108px; margin: 0 12px 12px; padding: 10px 12px; border-radius: var(--u-r2); background: var(--u-fill); box-shadow: inset 0 0 0 1px var(--u-line); font: 12px/20px var(--ui-mono, ui-monospace, monospace); color: var(--u-text-2); }
+/* the window as wide as its column and, on a desktop, as tall as the words beside it: its top on the h1's
+   capitals, its foot on the facts' last line; the log takes the height the steps leave */
+.hero-run > .ui-pipe { width: 100%; max-width: none; flex: 1 1 auto; display: flex; flex-direction: column; }
+.hero-run .ui-pipe__log { display: block; flex: 1 1 auto; min-height: 108px; margin: 0 12px 12px; padding: 10px 12px; border-radius: var(--u-r2); background: var(--u-fill); box-shadow: inset 0 0 0 1px var(--u-line); font: 12px/20px var(--ui-mono, ui-monospace, monospace); color: var(--u-text-2); }
 .hero-run .ui-pipe__line { display: block; padding-left: 2ch; text-indent: -2ch; white-space: pre-wrap; animation: ui-pipe-in 200ms ease-out both; }
 .hero-run .ui-pipe__line[data-v] { color: color-mix(in oklab, var(--v) 80%, var(--u-ink)); }
 .hero-run .ui-pipe__line + .ui-pipe__line { margin-top: 2px; }
-.hero-run__replay {
-  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: 6px; cursor: pointer;
-  background: none; color: var(--muted); font: 500 14px/1 var(--font-text); box-shadow: inset 0 0 0 1px var(--line);
-  transition: color 150ms, box-shadow 150ms, opacity 150ms;
-}
-.hero-run__replay svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.hero-run__replay:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong, var(--line)); }
+.hero-run__replay { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: inherit; }
+.hero-run__replay svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .hero-run__replay:focus-visible { outline: 2px solid color-mix(in oklab, var(--p-accent) 70%, transparent); outline-offset: 2px; }
-.hero-run__replay:disabled { opacity: 0.45; cursor: default; }
+.hero-run__replay:disabled { opacity: 0.5; cursor: default; }
+@media (min-width: 1024px) {
+  .hero-run-grid { align-items: stretch; }
+  .hero--run h1 { text-box: trim-start cap alphabetic; }
+}
 @media (prefers-reduced-motion: reduce) { .hero-run .ui-pipe__line { animation: none; } }
 
 @media (max-width: 1023px) {
   main > .hero.hero--run { min-height: 0; padding: calc(var(--nav) + 48px) 0 64px; }
   .hero-run-grid { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
-  .hero-run { justify-items: start; }
   .hero-run > .ui-pipe { max-width: 640px; }
 }
 @media (max-width: 639px) {
