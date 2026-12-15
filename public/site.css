@@ -611,3 +611,69 @@ main > .hero.hero--stack { height: auto; min-height: 0; padding: calc(var(--nav)
   .stack-hero__brief { display: none; }
   .stack-hero__run .ui-pipe__cmd { display: none; }
 }
+
+/* ================================================================ the gate and the chat: one block of capabilities
+   After Graphite's capabilities block (21st.dev Sites): one framed row, the picture on the left, the capabilities on
+   the right as a list where the open one shows its words, its facts and its link, with a rail in the accent. The
+   pictures are stacked and cross-fade; the closed one is inert. Driven by click and keyboard, never by the scroll. */
+.flow__head { align-items: end; row-gap: var(--s-4); }
+.flow__head .t-lead { margin: 0; color: color-mix(in oklab, var(--ink) 82%, var(--bg)); }
+.caps {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 12px; margin-top: 48px;
+  padding: 12px; border: 1px solid var(--line); border-radius: var(--r-lg);
+}
+.caps__stage {
+  position: relative; min-height: 560px; overflow: hidden; border: 1px solid var(--line); border-radius: calc(var(--r-lg) - 4px);
+  background-color: var(--cr-panel, #0c1016); background-image: var(--cr-light), var(--cr-dots); background-size: auto, 22px 22px;
+}
+.caps__visual { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 280ms var(--ease, ease), visibility 0s linear 280ms; }
+.caps__visual[data-on="true"] { opacity: 1; visibility: visible; transition-delay: 0s; }
+.caps .ui-chat__online { color: var(--v-clear); }
+
+.caps__list { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.caps__item {
+  position: relative; padding: 20px 22px 20px 40px; border: 1px solid var(--line); border-radius: calc(var(--r-lg) - 4px);
+  transition: background-color 200ms var(--ease, ease); scroll-margin-top: calc(var(--nav) + 24px);
+}
+.caps__item[data-on="true"] { flex: 1 1 auto; background: color-mix(in oklab, var(--ink) 3.5%, var(--p-bg)); }
+.caps__rail {
+  position: absolute; left: 20px; top: 24px; width: 3px; height: 18px; border-radius: 3px; background: var(--line-strong, var(--line));
+  transition: height 320ms var(--ease, ease), background-color 200ms;
+}
+.caps__item[data-on="true"] .caps__rail { height: calc(100% - 48px); background: var(--p-accent); }
+.caps__h { margin: 0; font: inherit; }
+.caps__h > button {
+  display: grid; gap: 6px; width: 100%; margin: 0; padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
+  color: var(--muted); font: inherit; border-radius: 4px;
+}
+.caps__h > button:hover { color: var(--ink); }
+.caps__h > button:focus-visible { outline: 2px solid color-mix(in oklab, var(--p-accent) 70%, transparent); outline-offset: 4px; }
+.caps__label { font-size: 14px; line-height: 20px; color: var(--muted); }
+.caps__title { font: 500 20px/1.3 var(--font-text); letter-spacing: -0.01em; text-wrap: balance; }
+.caps__item[data-on="true"] .caps__title { color: var(--ink); }
+.caps__details { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ease, ease); }
+.caps__item[data-on="true"] .caps__details { grid-template-rows: 1fr; }
+.caps__details > div { min-height: 0; overflow: hidden; }
+.caps__lead { margin: 12px 0 0; font-size: 16px; line-height: 1.55; color: color-mix(in oklab, var(--ink) 80%, var(--bg)); max-width: 52ch; text-wrap: pretty; }
+.caps__details .gate__facts { margin-top: 20px; }
+.caps__details .gate__facts li { font-size: 15px; min-height: 48px; }
+.caps__link { margin: 20px 0 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .caps__visual, .caps__rail, .caps__details, .caps__item { transition: none; }
+}
+/* a laptop: the list takes a little more room so a title stays on two lines */
+@media (min-width: 1024px) and (max-width: 1279px) { .caps { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } }
+/* a tablet and a phone: the picture on top, the list under it, no outer frame */
+@media (max-width: 1023px) {
+  .caps { grid-template-columns: minmax(0, 1fr); padding: 0; border: 0; margin-top: 32px; }
+  .caps__stage { min-height: 420px; }
+  .caps__details .gate__facts { display: none; }
+}
+@media (max-width: 639px) {
+  .caps__stage { min-height: 340px; margin-inline: calc(-1 * var(--gut)); border-radius: 0; border-inline: 0; }
+  .caps__item { padding: 16px 16px 16px 32px; }
+  .caps__rail { left: 14px; top: 20px; }
+  .caps__item[data-on="true"] .caps__rail { height: calc(100% - 40px); }
+  .caps__title { font-size: 17px; }
+  .caps__lead { font-size: 15px; }
+}

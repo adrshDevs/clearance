@@ -6,6 +6,7 @@
   Unslopped: no colour wash behind #desk, and #rules' figures stand still (no odometer roll on scroll)
 */
 import type { CSSProperties } from "react";
+import { Capabilities, type Capability } from "@/components/capabilities";
 import { Arrow, INSTALL_HREF, INSTALL_LABEL, PRIMARY, SIGN_IN_HREF, SiteFooter, SiteNav } from "@/components/kit";
 import { allSampleSnapshots, cartwheelSnapshots } from "../../../forge/src/engine/fixtures";
 import { formatCivil, formatWeekday, verdictLabel } from "../../../forge/src/engine/format";
@@ -115,7 +116,7 @@ const MORE = [
 ] as const;
 
 /* the gate's three facts, each with the tools it names as brand tiles (Medusa UI's IconBadge, large) */
-const LOGO_NAME = { github: "GitHub", gitlab: "GitLab", bitbucket: "Bitbucket", jenkins: "Jenkins", jira: "Jira" } as const;
+const LOGO_NAME = { github: "GitHub", gitlab: "GitLab", bitbucket: "Bitbucket", jenkins: "Jenkins", jira: "Jira", confluence: "Confluence" } as const;
 const GATE_FACTS: ReadonlyArray<readonly [string, ReadonlyArray<keyof typeof LOGO_NAME>]> = [
   ["A GitHub Action with a job summary", ["github"]],
   ["One curl call for GitLab, Bitbucket and Jenkins", ["gitlab", "bitbucket", "jenkins"]],
@@ -285,50 +286,44 @@ function HeroRun() {
   );
 }
 
-function Gate() {
+
+/* the gate's and the chat's facts with the tools they name: the text on the left line, the brand tiles at the right */
+function FactList({ facts }: { facts: ReadonlyArray<readonly [string, ReadonlyArray<keyof typeof LOGO_NAME>]> }) {
   return (
-    <section id="gate" aria-labelledby="gate-h">
-      <div className="wrap grid">
-        <div className="span-5 split-col gate__words">
-          <div className="stack-5">
-            <h2 id="gate-h">Fails the deploy step until the release is clear</h2>
-            <p className="t-lead">
-              Add one step before Deploy. It sends the project, the version and the build, and Clearance answers 200, 409 or 423 from the
-              brief. The failed step prints each blocker, its owner and the next step.
-            </p>
-          </div>
-          <div className="split-col__end stack-5">
-            <ul className="gate__facts">
-              {GATE_FACTS.map(([text, logos]) => (
-                <li key={text}>
-                  <span>{text}</span>
-                  <span className="gate__logos" aria-hidden="true">
-                    {logos.map((logo) => (
-                      <span className="logo-tile" key={logo} title={LOGO_NAME[logo]}>
-                        {logo === "github" ? (
-                          <span className="ic-mask logo-tile__mask" style={mask("/assets/icons/github.svg")} />
-                        ) : (
-                          <img src={`/assets/icons/${logo}.svg`} alt="" />
-                        )}
-                      </span>
-                    ))}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p>
-              <a className="link" href="/docs#gate">
-                Set up the gate
-              </a>
-            </p>
-          </div>
-        </div>
-        <div
-          className="frame frame--split span-6 start-7"
-          data-visual
-          role="img"
-          aria-label="A GitHub Actions workflow with an Ask Clearance step added before Deploy, sending the Jira project CART and the fix version 4.0 Black Friday."
-        >
+    <ul className="gate__facts">
+      {facts.map(([text, logos]) => (
+        <li key={text}>
+          <span>{text}</span>
+          <span className="gate__logos" aria-hidden="true">
+            {logos.map((logo) => (
+              <span className="logo-tile" key={logo} title={LOGO_NAME[logo]}>
+                {logo === "github" ? (
+                  <span className="ic-mask logo-tile__mask" style={mask("/assets/icons/github.svg")} />
+                ) : (
+                  <img src={`/assets/icons/${logo}.svg`} alt="" />
+                )}
+              </span>
+            ))}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* the gate and the release chat, one section: what stops the deploy and what helps clear it, as two
+   capabilities beside one picture (components/capabilities.tsx). #gate is the section, #agent opens the chat. */
+function Workflow() {
+  const items: Capability[] = [
+    {
+      hash: "gate",
+      label: "Deploy gate",
+      title: "Fails the deploy step until the release is clear",
+      lead: "Add one step before Deploy. It sends the project, the version and the build, and Clearance answers 200, 409 or 423 from the brief. The failed step prints each blocker, its owner and the next step.",
+      details: <FactList facts={GATE_FACTS} />,
+      link: { href: "/docs#gate", label: "Set up the gate" },
+      visualLabel: "A GitHub Actions workflow with an Ask Clearance step added before Deploy, sending the Jira project CART and the fix version 4.0 Black Friday.",
+      visual: (
           <div className="stage stage--fade-br">
             <div className="at-rise to-edge" data-ui-loop style={vars({ "--w": "440px", "--ay": "56px" })}>
               <div className="ui ui-panel ui-code" data-ui="code">
@@ -405,7 +400,78 @@ function Gate() {
               </div>
             </div>
           </div>
+      ),
+    },
+    {
+      hash: "agent",
+      id: "agent",
+      label: "Release chat",
+      title: "A release chat that drafts the waiver and waits for you",
+      lead: "The chat beside your desk reads the live brief: the version's work items, signals, owners, Confluence decisions and builds. Ask it to act and it drafts the waiver, the sign-off request or the filing, and Jira changes only once you confirm it.",
+      details: <FactList facts={AGENT_FACTS} />,
+      link: { href: "/desk", label: "Open your desk" },
+      visualLabel: `The Clearance chat drafts a request asking ${sev1Owner} to waive ${sev1Key} on ${hotfix.project.key} ${hotfix.release.name}, with Confirm and Cancel buttons.`,
+      visual: (
+          <div className="stage stage--fade-b">
+            <div className="at-rise fit to-edge" style={vars({ "--fit-max": "460px", "--ax": "max(24px, 50% - 230px)", "--ay": "48px", "--ay-sm": "32px" })}>
+              <div className="ui ui-panel ui-chat" data-ui="chat">
+                <div className="ui-head">
+                  <span className="ui-agent" aria-hidden="true" />
+                  <div className="ui-title">Clearance</div>
+                  <span className="ui-chat__online">Live · AI</span>
+                  <span className="ui-spacer" />
+                </div>
+                <div className="ui-chat__body">
+                  <div className="ui-chat__day">
+                    {hotfix.project.key} {hotfix.release.name}
+                  </div>
+                  <div className="ui-msg ui-msg--me">
+                    <span className="ui-msg__text">
+                      Ask {short(sev1Owner)} to waive the sev-1. This hotfix is the fix for it.
+                    </span>
+                  </div>
+                  <div className="ui-msg ui-msg--bot">
+                    <span className="ui-agent ui-msg__av" aria-hidden="true" />
+                    <span className="ui-msg__col">
+                      <span className="ui-chat__answer">
+                        <b>
+                          {verdictLabel(hotfixBrief.verdict)} ({hotfixBrief.score}/100)
+                        </b>{" "}
+                        for one reason: {sev1Key}, the open sev-1 on search, owned by {sev1Owner}. I drafted the request.
+                      </span>
+                      <span className="proposal">
+                        <span className="proposal__label">Proposed action</span>
+                        <span className="proposal__text">
+                          Ask {sev1Owner} to waive &ldquo;{sev1.title}&rdquo;
+                        </span>
+                        <span className="proposal__why">{WAIVE_REASON}</span>
+                        <span className="proposal__actions">
+                          <span className="proposal__btn proposal__btn--go">Confirm</span>
+                          <span className="proposal__btn">Cancel</span>
+                        </span>
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+      ),
+    },
+  ];
+  return (
+    <section id="gate" aria-labelledby="flow-h">
+      <div className="wrap">
+        <div className="grid flow__head">
+          <h2 id="flow-h" className="span-5">
+            Stops the deploy, then helps you clear it
+          </h2>
+          <p className="t-lead span-6 start-7">
+            A no-go fails the deploy step with each blocker and its owner. The release chat drafts the fix, the waiver or the sign-off
+            request, and Jira changes only when you confirm.
+          </p>
         </div>
+        <Capabilities items={items} label="The deploy gate and the release chat" />
       </div>
     </section>
   );
@@ -995,95 +1061,6 @@ function Works() {
   );
 }
 
-function Agent() {
-  return (
-    <section id="agent" aria-labelledby="agent-h">
-      <div className="wrap grid">
-        <div className="span-5 split-col gate__words">
-          <div className="stack-5">
-            <h2 id="agent-h">A release chat that drafts the waiver and waits for you</h2>
-            <p className="t-lead">
-              The chat beside your desk reads the live brief: the version&apos;s work items, signals, owners, Confluence decisions and
-              builds. Ask it to act and it drafts the waiver, the sign-off request or the filing, checks it against the brief, and
-              Jira changes only once you confirm it.
-            </p>
-          </div>
-          <div className="split-col__end stack-5">
-            <ul className="gate__facts">
-              {AGENT_FACTS.map(([text, logos]) => (
-                <li key={text}>
-                  <span>{text}</span>
-                  <span className="gate__logos" aria-hidden="true">
-                    {logos.map((logo) => (
-                      <span className="logo-tile" key={logo}>
-                        <img src={`/assets/icons/${logo}.svg`} alt="" />
-                      </span>
-                    ))}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p>
-              <a className="link" href="/desk">
-                Open your desk
-              </a>
-            </p>
-          </div>
-        </div>
-        <div
-          className="panel fill span-6 start-7 agent__frame"
-          role="img"
-          aria-label={`The Clearance chat drafts a request asking ${sev1Owner} to waive ${sev1Key} on ${hotfix.project.key} ${hotfix.release.name}, with Confirm and Cancel buttons.`}
-        >
-          <div className="stage stage--fade-b">
-            <div className="at-rise fit to-edge" style={vars({ "--fit-max": "460px", "--ax": "max(24px, 50% - 230px)", "--ay": "48px", "--ay-sm": "32px" })}>
-              <div className="ui ui-panel ui-chat" data-ui="chat">
-                <div className="ui-head">
-                  <span className="ui-agent" aria-hidden="true" />
-                  <div className="ui-title">Clearance</div>
-                  <span className="ui-chat__online">Live · AI</span>
-                  <span className="ui-spacer" />
-                </div>
-                <div className="ui-chat__body">
-                  <div className="ui-chat__day">
-                    {hotfix.project.key} {hotfix.release.name}
-                  </div>
-                  <div className="ui-msg ui-msg--me">
-                    <span className="ui-msg__text">
-                      Ask {short(sev1Owner)} to waive the sev-1. This hotfix is the fix for it.
-                    </span>
-                  </div>
-                  <div className="ui-msg ui-msg--bot">
-                    <span className="ui-agent ui-msg__av" aria-hidden="true" />
-                    <span className="ui-msg__col">
-                      <span className="ui-chat__answer">
-                        <b>
-                          {verdictLabel(hotfixBrief.verdict)} ({hotfixBrief.score}/100)
-                        </b>{" "}
-                        for one reason: {sev1Key}, the open sev-1 on search, owned by {sev1Owner}. I drafted the request.
-                      </span>
-                      <span className="proposal">
-                        <span className="proposal__label">Proposed action</span>
-                        <span className="proposal__text">
-                          Ask {sev1Owner} to waive &ldquo;{sev1.title}&rdquo;
-                        </span>
-                        <span className="proposal__why">{WAIVE_REASON}</span>
-                        <span className="proposal__actions">
-                          <span className="proposal__btn proposal__btn--go">Confirm</span>
-                          <span className="proposal__btn">Cancel</span>
-                        </span>
-                      </span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 const STEPS = [
   ["Add Clearance to your site", "A site admin installs it once, for Jira and Confluence. It runs on Atlassian Forge, inside your site."],
@@ -1192,11 +1169,10 @@ export default function Home() {
       <SiteNav page="home" />
       <main id="top">
         <Hero />
-        <Gate />
+        <Workflow />
         <Desk />
         <Rules />
         <Works />
-        <Agent />
         <Start />
         <Faq />
       </main>
