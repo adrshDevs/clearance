@@ -357,13 +357,6 @@ export function LiveDesk({
           <Chip tone="clear" className="hidden sm:inline-flex">
             Live
           </Chip>
-          <button
-            type="button"
-            onClick={onShowSample}
-            className="rounded-sm text-mute underline-offset-4 outline-none hover:text-ink hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            Sample desk
-          </button>
           <AccountControl state={state} onChooseSite={onChooseSite} onSignOut={onSignOut} />
         </div>
       </header>
