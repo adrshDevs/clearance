@@ -532,13 +532,13 @@ html[data-ground="ink"] {
 }
 
 /* every picture's ground: the dark panel, the dot grid, a top light, one edge */
-html[data-ground="ink"] :is(.panel:not(.panel--device), #works .panel__screen, .stack-hero__stage, #gate .frame--split),
+html[data-ground="ink"] :is(.panel:not(.panel--device), #works .panel__screen, #gate .frame--split),
 :root:has(meta[name="site-kind"][content="software"])[data-ground="ink"] .panel:not([data-fx], .panel--device) {
   background-color: var(--cr-panel);
   background-image: var(--cr-light), var(--cr-dots);
   background-size: auto, 22px 22px;
 }
-html[data-ground="ink"] :is(.frame, .stack-hero__stage) { border: 1px solid var(--line); }
+html[data-ground="ink"] .frame { border: 1px solid var(--line); }
 html[data-ground="ink"] .panel::before { background: radial-gradient(ellipse 70% 62% at var(--vx, 50%) var(--vy, 62%), color-mix(in oklab, var(--cr-panel) 70%, transparent), transparent 72%); }
 
 /* one ground for the whole page: the surface bands and the questions' dusk take the page's colour, and a
@@ -559,121 +559,40 @@ html[data-ground="ink"] .panel::before { background: radial-gradient(ellipse 70%
 #works .card > .panel--device > .panel__screen::after { box-shadow: inset 0 1px 0 var(--line); }
 @media (max-width: 639px) { #works .card { --c-r: 14px; } }
 
-/* ---------------------------------------------------------------- the hero: words on top, the stopped run under them
-   The head row (the three verdicts, the h1 across eight columns, the lead and buttons on the right four), then one
-   wide stage: the CI run that stopped at Ask Clearance, and the brief beside it that says why. */
-main > .hero.hero--stack { height: auto; min-height: 0; padding: calc(var(--nav) + 56px) 0 0; }
-.hero--stack > .wrap { display: block; height: auto; }
-.stack-hero { display: grid; gap: 56px; }
-.stack-hero__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 24px; align-items: end; }
-.stack-hero__title { grid-column: 1 / span 8; display: grid; gap: 28px; }
-.stack-hero__verdicts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
-.stack-hero__verdicts .panel__status { height: 26px; padding: 0 9px; border-radius: 6px; font: 500 13px/1 var(--font-text); background: var(--tag-bg); color: var(--tag-text); }
-.stack-hero__for { margin-left: 6px; color: var(--muted); font-size: 15px; }
-.hero--stack h1 { margin: 0; font-size: clamp(40px, 3.6vw + 12px, 68px); line-height: 1.04; text-wrap: balance; }
-.hero--stack h1 .muted { color: var(--muted); }
-.stack-hero__side { grid-column: 9 / -1; display: grid; gap: 24px; padding-bottom: 6px; }
-.stack-hero__side .hero__lead { margin: 0; font-size: 17px; line-height: 1.55; color: color-mix(in oklab, var(--ink) 82%, var(--bg)); max-width: 44ch; }
-.stack-hero__side .btn-row { margin: 0; flex-wrap: wrap; }
-
-.stack-hero__stage { position: relative; height: 520px; overflow: hidden; border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 0 !important; }
-.stack-hero__stage > .stage { position: absolute; inset: 0; -webkit-mask: linear-gradient(to bottom, #000 78%, transparent); mask: linear-gradient(to bottom, #000 78%, transparent); }
-.stack-hero__run { position: absolute; left: 56px; top: 56px; width: min(560px, 52%); }
-.stack-hero__run > .ui { width: 100%; }
-.stack-hero__brief { position: absolute; right: 56px; top: 120px; width: min(420px, 38%); }
-.stack-hero__brief > .ui { width: 100%; }
-.stack-hero__brief .receipt__what b { font-weight: 500; }
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .stack-hero__title { grid-column: 1 / span 7; }
-  .stack-hero__side { grid-column: 8 / -1; }
-  .stack-hero__run { left: 32px; width: 54%; }
-  .stack-hero__brief { right: 32px; width: 40%; }
+/* ---------------------------------------------------------------- the hero: words left, the stopped run right
+   The kit's split hero (the words on five columns, the picture on six), on the dark panel: the three verdicts over
+   a two-sentence h1 sized for its column, then the lead and the buttons. One window on the right: the run that
+   stopped at Ask Clearance, its log naming each no-go and its owner. */
+html[data-ground="ink"] .hero--split .hero__media {
+  background-color: var(--cr-panel); background-image: var(--cr-light), var(--cr-dots); background-size: auto, 22px 22px;
+  border: 1px solid var(--line);
 }
+.hero__verdicts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 28px; }
+.hero__verdicts .panel__status { height: 26px; padding: 0 9px; border-radius: 6px; font: 500 13px/1 var(--font-text); }
+.hero__for { margin-left: 6px; color: var(--muted); font-size: 15px; }
+.hero--split h1 { font-size: clamp(40px, 2.4vw + 18px, 58px); line-height: 1.05; }
+.hero--split h1 .muted { color: var(--muted); }
+.hero--split .hero__lead { font-size: 17px; line-height: 1.55; color: color-mix(in oklab, var(--ink) 82%, var(--bg)); }
+.hero__media .ui-pipe__line + .ui-pipe__line { margin-top: 2px; }
 @media (max-width: 1023px) {
-  main > .hero.hero--stack { padding-top: calc(var(--nav) + 48px); }
-  .stack-hero { gap: 40px; }
-  .stack-hero__head { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-  .stack-hero__side { padding: 0; }
-  .stack-hero__stage { height: 460px; }
-  .stack-hero__run { left: 24px; top: 32px; width: min(520px, calc(100% - 48px)); }
-  .stack-hero__brief { right: 24px; top: 200px; width: min(400px, 60%); }
+  main > .hero.hero--split { height: auto; min-height: 0; padding-bottom: 0; }
+  .hero--split .hero__media { flex: none; height: 440px; }
 }
 @media (max-width: 639px) {
-  main > .hero.hero--stack { padding-top: calc(var(--nav) + 32px); min-height: 0; display: block; }
-  .stack-hero { gap: 32px; }
-  .stack-hero__for { flex-basis: 100%; margin: 4px 0 0; }
-  .hero--stack h1 { font-size: 40px; line-height: 1.06; }
-  .stack-hero__side .hero__lead { font-size: 16px; }
-  .stack-hero__side .btn-row { flex-direction: column; align-items: stretch; width: 100%; }
-  .stack-hero__side .btn-row > .btn { justify-content: center; }
-  .stack-hero__stage { height: 380px; margin-inline: calc(-1 * var(--gut)); border-radius: 0; border-inline: 0 !important; }
-  .stack-hero__run { left: 16px; top: 24px; width: 440px; }
-  .stack-hero__brief { display: none; }
-  .stack-hero__run .ui-pipe__cmd { display: none; }
+  main > .hero.hero--split { padding-top: calc(var(--nav) + 32px); display: block; }
+  .hero__for { flex-basis: 100%; margin: 4px 0 0; }
+  .hero--split h1 { font-size: 40px; line-height: 1.06; }
+  .hero--split .hero__lead { font-size: 16px; }
+  .hero--split .btn-row { flex-direction: column; align-items: stretch; }
+  .hero--split .btn-row > .btn { justify-content: center; }
+  .hero--split .hero__media { height: 400px; margin-inline: calc(-1 * var(--gut)); border-radius: 0; border-inline: 0; }
+  .hero--split .hero__media .at-rise { width: 440px; max-width: none; }
+  .hero--split .ui-pipe__cmd { display: none; }
 }
 
-/* ================================================================ the gate and the chat: one block of capabilities
-   After Graphite's capabilities block (21st.dev Sites): one framed row, the picture on the left, the capabilities on
-   the right as a list where the open one shows its words, its facts and its link, with a rail in the accent. The
-   pictures are stacked and cross-fade; the closed one is inert. Driven by click and keyboard, never by the scroll. */
-.flow__head { align-items: end; row-gap: var(--s-4); }
-.flow__head .t-lead { margin: 0; color: color-mix(in oklab, var(--ink) 82%, var(--bg)); }
-.caps {
-  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 12px; margin-top: 48px;
-  padding: 12px; border: 1px solid var(--line); border-radius: var(--r-lg);
-}
-.caps__stage {
-  position: relative; min-height: 560px; overflow: hidden; border: 1px solid var(--line); border-radius: calc(var(--r-lg) - 4px);
-  background-color: var(--cr-panel, #0c1016); background-image: var(--cr-light), var(--cr-dots); background-size: auto, 22px 22px;
-}
-.caps__visual { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 280ms var(--ease, ease), visibility 0s linear 280ms; }
-.caps__visual[data-on="true"] { opacity: 1; visibility: visible; transition-delay: 0s; }
-.caps .ui-chat__online { color: var(--v-clear); }
-
-.caps__list { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.caps__item {
-  position: relative; padding: 20px 22px 20px 40px; border: 1px solid var(--line); border-radius: calc(var(--r-lg) - 4px);
-  transition: background-color 200ms var(--ease, ease); scroll-margin-top: calc(var(--nav) + 24px);
-}
-.caps__item[data-on="true"] { flex: 1 1 auto; background: color-mix(in oklab, var(--ink) 3.5%, var(--p-bg)); }
-.caps__rail {
-  position: absolute; left: 20px; top: 24px; width: 3px; height: 18px; border-radius: 3px; background: var(--line-strong, var(--line));
-  transition: height 320ms var(--ease, ease), background-color 200ms;
-}
-.caps__item[data-on="true"] .caps__rail { height: calc(100% - 48px); background: var(--p-accent); }
-.caps__h { margin: 0; font: inherit; }
-.caps__h > button {
-  display: grid; gap: 6px; width: 100%; margin: 0; padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
-  color: var(--muted); font: inherit; border-radius: 4px;
-}
-.caps__h > button:hover { color: var(--ink); }
-.caps__h > button:focus-visible { outline: 2px solid color-mix(in oklab, var(--p-accent) 70%, transparent); outline-offset: 4px; }
-.caps__label { font-size: 14px; line-height: 20px; color: var(--muted); }
-.caps__title { font: 500 20px/1.3 var(--font-text); letter-spacing: -0.01em; text-wrap: balance; }
-.caps__item[data-on="true"] .caps__title { color: var(--ink); }
-.caps__details { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ease, ease); }
-.caps__item[data-on="true"] .caps__details { grid-template-rows: 1fr; }
-.caps__details > div { min-height: 0; overflow: hidden; }
-.caps__lead { margin: 12px 0 0; font-size: 16px; line-height: 1.55; color: color-mix(in oklab, var(--ink) 80%, var(--bg)); max-width: 52ch; text-wrap: pretty; }
-.caps__details .gate__facts { margin-top: 20px; }
-.caps__details .gate__facts li { font-size: 15px; min-height: 48px; }
-.caps__link { margin: 20px 0 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .caps__visual, .caps__rail, .caps__details, .caps__item { transition: none; }
-}
-/* a laptop: the list takes a little more room so a title stays on two lines */
-@media (min-width: 1024px) and (max-width: 1279px) { .caps { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } }
-/* a tablet and a phone: the picture on top, the list under it, no outer frame */
-@media (max-width: 1023px) {
-  .caps { grid-template-columns: minmax(0, 1fr); padding: 0; border: 0; margin-top: 32px; }
-  .caps__stage { min-height: 420px; }
-  .caps__details .gate__facts { display: none; }
-}
-@media (max-width: 639px) {
-  .caps__stage { min-height: 340px; margin-inline: calc(-1 * var(--gut)); border-radius: 0; border-inline: 0; }
-  .caps__item { padding: 16px 16px 16px 32px; }
-  .caps__rail { left: 14px; top: 20px; }
-  .caps__item[data-on="true"] .caps__rail { height: calc(100% - 40px); }
-  .caps__title { font-size: 17px; }
-  .caps__lead { font-size: 15px; }
+/* the chat mirrors the gate: its screen on the left, its words on the right, so the page alternates
+   (the gate and the score with words left, the chat with words right) instead of stacking one layout */
+@media (min-width: 1024px) {
+  #agent .wrap > .gate__words { grid-column: 8 / span 5; grid-row: 1; }
+  #agent .wrap > .agent__frame { grid-column: 1 / span 6; grid-row: 1; }
 }
