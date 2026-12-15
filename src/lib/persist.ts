@@ -6,6 +6,8 @@ export type DeskMessage = {
   text: string;
   skill?: string;
   at: string;
+  /** An action the chat agent proposed. It runs only when the person confirms it. */
+  proposal?: { action: string; payload: Record<string, unknown>; summary: string; state: "pending" | "running" | "done" | "cancelled" | "failed" };
 };
 
 export type PersistedDesk = {

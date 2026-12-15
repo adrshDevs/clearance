@@ -14,12 +14,21 @@ export function AgentPanel({
   inputId,
   suggestions,
   onClose,
+  badge = "Sample answers",
+  thinking = false,
+  onProposal,
 }: {
   messages: DeskMessage[];
   onAsk: (question: string) => void;
   inputId: string;
   suggestions: readonly string[];
   onClose?: () => void;
+  /** The chip beside the name: where answers come from. */
+  badge?: string;
+  /** An answer is on its way. */
+  thinking?: boolean;
+  /** Confirm or cancel an action the agent proposed. */
+  onProposal?: (messageId: string, confirm: boolean) => void;
 }) {
   const [draft, setDraft] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
@@ -27,7 +36,7 @@ export function AgentPanel({
 
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
-  }, [messages]);
+  }, [messages, thinking]);
 
   function submit(question: string) {
     const text = question.trim();
@@ -53,7 +62,7 @@ export function AgentPanel({
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-fill pr-3 pl-4 select-none">
         <AgentDisc />
         <p className="font-medium text-ink">Clearance</p>
-        <Chip>Sample answers</Chip>
+        <Chip>{badge}</Chip>
         <span className="flex-1" />
         {onClose ? (
           <button
@@ -114,6 +123,7 @@ export function AgentPanel({
                     <p className="whitespace-pre-wrap text-text-2">
                       <KeyText>{message.text}</KeyText>
                     </p>
+                    {message.proposal ? <ProposalCard message={message} onProposal={onProposal} /> : null}
                     <button
                       type="button"
                       className="mt-1.5 inline-flex h-6 items-center gap-1.5 rounded-md px-1.5 -ml-1.5 text-mute transition-colors outline-none select-none hover:bg-fill-2 hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -126,6 +136,12 @@ export function AgentPanel({
                 </article>
               ),
             )}
+            {thinking ? (
+              <article className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-2.5" aria-live="polite">
+                <AgentDisc className="mt-0.5" />
+                <p className="animate-pulse leading-6 text-mute">Reading the brief…</p>
+              </article>
+            ) : null}
           </div>
         )}
       </div>
@@ -167,6 +183,38 @@ export function AgentPanel({
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+const PROPOSAL_STATE: Record<NonNullable<DeskMessage["proposal"]>["state"], string> = {
+  pending: "Needs your confirmation",
+  running: "Doing it…",
+  done: "Done. The desk shows the result.",
+  cancelled: "Cancelled. Nothing changed.",
+  failed: "It did not go through. The desk shows why.",
+};
+
+/** An action the agent proposed: nothing happens in Jira until the person confirms it here. */
+function ProposalCard({ message, onProposal }: { message: DeskMessage; onProposal?: (messageId: string, confirm: boolean) => void }) {
+  const proposal = message.proposal;
+  if (!proposal) return null;
+  return (
+    <div className="mt-2 rounded-[10px] bg-fill px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--color-line-2)]">
+      <p className="leading-4 text-soft select-none">Proposed action</p>
+      <p className="mt-1 text-ink">{proposal.summary}</p>
+      {proposal.state === "pending" && onProposal ? (
+        <div className="mt-2.5 flex gap-2">
+          <button type="button" className="k-btn k-btn--accent" onClick={() => onProposal(message.id, true)}>
+            Confirm
+          </button>
+          <button type="button" className="k-btn k-btn--ghost" onClick={() => onProposal(message.id, false)}>
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <p className="mt-1.5 text-mute">{PROPOSAL_STATE[proposal.state]}</p>
+      )}
     </div>
   );
 }
