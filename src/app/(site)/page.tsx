@@ -55,6 +55,30 @@ const WAITING = allSampleSnapshots.flatMap((snapshot) => {
   ];
 });
 
+/* one waiver, start to finish, on the 3.9.2 hotfix: the chat drafts the request, the owner signs it, the engine
+   scores the version again. Every number below comes from the engine, not from the copy. */
+const hotfix = cartwheelSnapshots.find((snapshot) => snapshot.release.name.includes("3.9.2")) ?? cartwheelSnapshots[0];
+const hotfixBrief = assess(hotfix);
+const sev1 = hotfixBrief.signals.find((signal) => signal.effect === "nogo") ?? hotfixBrief.signals[0];
+const sev1Key = sev1.id.split(":")[1] ?? sev1.issueKeys[0];
+const sev1Owner = sev1.owner?.name ?? "the owner";
+const requester = hotfix.project.lead?.name ?? "The release lead";
+const WAIVE_REASON = `${short(hotfix.release.name)} ships the fix for ${sev1Key}, so the incident closes when it ships.`;
+const hotfixWaived = assess(hotfix, [
+  { signalId: sev1.id, reason: WAIVE_REASON, actorName: sev1Owner, at: "2026-11-20T10:14:00Z", effect: sev1.effect, points: sev1.points },
+]);
+const TRAIL = [
+  { who: requester, step: "Requested", time: "10:02", text: `${requester} asked ${sev1Owner} to waive ${sev1Key}` },
+  { who: "jira", step: "Jira comment", time: "10:02", text: `Clearance mentioned ${sev1Owner} on ${sev1.issueKeys[0] ?? sev1Key}` },
+  { who: sev1Owner, step: "Signed", time: "10:14", text: `${sev1Owner} waived ${sev1Key} as its owner, with the reason` },
+] as const;
+
+const AGENT_FACTS = [
+  ["Answers with work item keys and page titles", ["jira", "confluence"]],
+  ["Drafts waivers, sign-off requests and filings", ["jira"]],
+  ["Answers about your project and nothing else", ["confluence"]],
+] as const;
+
 const COUNT = (verdict: Verdict) => VERSIONS.filter((row) => row.brief.verdict === verdict).length;
 const PROJECTS = [...new Set(allSampleSnapshots.map((snapshot) => snapshot.project.key))];
 const TONE: Record<string, string> = { CART: "1", PAY: "4" };
@@ -78,7 +102,7 @@ const FAQ = [
   ],
   [
     "Does the agent set the release verdict?",
-    "No. The score comes from fixed rules. The agent, here or in Rovo, explains the brief and can file only the verdict the brief already gives.",
+    "No. The score comes from fixed rules. The agent, here or in Rovo, explains the brief. It drafts waivers, sign-off requests and filings, and a person confirms each one before Jira changes.",
   ],
   [
     "What does a hold mean?",
@@ -660,6 +684,45 @@ function Rules() {
             </div>
           </div>
         </div>
+        <div className="trail span-12">
+          <h3 className="trail__h">
+            One waiver on {hotfix.project.key} {hotfix.release.name}, start to finish
+          </h3>
+          <ol className="trail__list">
+            {TRAIL.map((event) => (
+              <li key={event.step}>
+                <span className="trail__who" aria-hidden="true">
+                  {event.who === "jira" ? (
+                    <img src="/assets/icons/jira.svg" alt="" width="16" height="16" />
+                  ) : (
+                    <span className="trail__av" data-tone={event.who === sev1Owner ? "4" : "1"}>
+                      {initials(event.who)}
+                    </span>
+                  )}
+                </span>
+                <span className="trail__step">
+                  {event.step} <time>{event.time}</time>
+                </span>
+                <p>{event.text}</p>
+              </li>
+            ))}
+            <li className="trail__result">
+              <span className="trail__step">
+                Scored again <time>10:14</time>
+              </span>
+              <p className="trail__verdicts">
+                <span className="panel__status trail__chip" data-v={hotfixBrief.verdict}>
+                  {verdictLabel(hotfixBrief.verdict)} {hotfixBrief.score}
+                </span>
+                <span aria-hidden="true">&rarr;</span>
+                <span className="sr-only">to</span>
+                <span className="panel__status trail__chip" data-v={hotfixWaived.verdict}>
+                  {verdictLabel(hotfixWaived.verdict)} {hotfixWaived.score}
+                </span>
+              </p>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -895,6 +958,96 @@ function Works() {
   );
 }
 
+function Agent() {
+  return (
+    <section id="agent" aria-labelledby="agent-h">
+      <div className="wrap grid">
+        <div className="span-5 split-col gate__words">
+          <div className="stack-5">
+            <h2 id="agent-h">A release chat that drafts the waiver and waits for you</h2>
+            <p className="t-lead">
+              The chat beside your desk reads the live brief: the version&apos;s work items, signals, owners, Confluence decisions and
+              builds. Ask it to act and it drafts the waiver, the sign-off request or the filing, checks it against the brief, and
+              Jira changes only once you confirm it.
+            </p>
+          </div>
+          <div className="split-col__end stack-5">
+            <ul className="gate__facts">
+              {AGENT_FACTS.map(([text, logos]) => (
+                <li key={text}>
+                  <span>{text}</span>
+                  <span className="gate__logos" aria-hidden="true">
+                    {logos.map((logo) => (
+                      <span className="logo-tile" key={logo}>
+                        <img src={`/assets/icons/${logo}.svg`} alt="" />
+                      </span>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <a className="link" href="/desk">
+                Open your desk
+              </a>
+            </p>
+          </div>
+        </div>
+        <div
+          className="panel fill span-6 start-7 agent__frame"
+          role="img"
+          aria-label={`The Clearance chat drafts a request asking ${sev1Owner} to waive ${sev1Key} on ${hotfix.project.key} ${hotfix.release.name}, with Confirm and Cancel buttons.`}
+        >
+          <div className="stage stage--fade-b">
+            <div className="at-rise fit to-edge" style={vars({ "--fit-max": "460px", "--ax": "max(24px, 50% - 230px)", "--ay": "48px", "--ay-sm": "32px" })}>
+              <div className="ui ui-panel ui-chat" data-ui="chat">
+                <div className="ui-head">
+                  <span className="ui-agent" aria-hidden="true" />
+                  <div className="ui-title">Clearance</div>
+                  <span className="ui-chat__online">Live · AI</span>
+                  <span className="ui-spacer" />
+                </div>
+                <div className="ui-chat__body">
+                  <div className="ui-chat__day">
+                    {hotfix.project.key} {hotfix.release.name}
+                  </div>
+                  <div className="ui-msg ui-msg--me">
+                    <span className="ui-msg__text">
+                      Ask {short(sev1Owner)} to waive the sev-1. This hotfix is the fix for it.
+                    </span>
+                  </div>
+                  <div className="ui-msg ui-msg--bot">
+                    <span className="ui-agent ui-msg__av" aria-hidden="true" />
+                    <span className="ui-msg__col">
+                      <span className="ui-chat__answer">
+                        <b>
+                          {verdictLabel(hotfixBrief.verdict)} ({hotfixBrief.score}/100)
+                        </b>{" "}
+                        for one reason: {sev1Key}, the open sev-1 on search, owned by {sev1Owner}. I drafted the request.
+                      </span>
+                      <span className="proposal">
+                        <span className="proposal__label">Proposed action</span>
+                        <span className="proposal__text">
+                          Ask {sev1Owner} to waive &ldquo;{sev1.title}&rdquo;
+                        </span>
+                        <span className="proposal__why">{WAIVE_REASON}</span>
+                        <span className="proposal__actions">
+                          <span className="proposal__btn proposal__btn--go">Confirm</span>
+                          <span className="proposal__btn">Cancel</span>
+                        </span>
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const STEPS = [
   ["Add Clearance to your site", "A site admin installs it once, for Jira and Confluence. It runs on Atlassian Forge, inside your site."],
   ["Sign in with Atlassian", "Anyone on the site signs in here with their own account. Clearance reads as them, with their permissions."],
@@ -910,7 +1063,7 @@ function Start() {
             Your releases, live, in three steps
           </h2>
           <div className="span-6 start-7 stack-4">
-            <p className="t-lead muted">The website is your desk. Clearance on your site is what it talks to.</p>
+            <p className="t-lead">The website is your desk. Clearance on your site is what it talks to, as you.</p>
             <div className="btn-row">
               <a className="btn btn--primary" href={SIGN_IN_HREF}>
                 {PRIMARY}
@@ -922,17 +1075,39 @@ function Start() {
             </div>
           </div>
         </div>
-        <ol className="start__steps">
-          {STEPS.map(([title, line], index) => (
-            <li key={title}>
-              <span className="start__n" aria-hidden="true">
-                {index + 1}
-              </span>
-              <h3>{title}</h3>
-              <p>{line}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="grid start__body">
+          <ol className="start__steps span-5">
+            {STEPS.map(([title, line], index) => (
+              <li key={title}>
+                <span className="start__n" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <h3>{title}</h3>
+                <p>{line}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="panel panel--flush span-6 start-7 start__diagram">
+            <div
+              className="dg"
+              data-diagram={JSON.stringify({
+                layout: "bowtie",
+                alt: "Clearance reads Jira, Confluence and Teamwork Graph as the signed-in person, and gives one verdict, the deploy gate's answer and a signed record.",
+                sources: [
+                  { label: "Jira", icon: "jira", sub: "Work, incidents" },
+                  { label: "Confluence", icon: "confluence", sub: "Decisions, freezes" },
+                  { label: "Teamwork Graph", icon: "logos:atlassian", sub: "Pull requests, deploys" },
+                ],
+                core: { label: "Clearance", icon: "/mark.svg" },
+                targets: [
+                  { label: "Verdict", icon: "ui:list-checks", sub: "Clear, Hold, No-go" },
+                  { label: "Deploy gate", icon: "ui:rocket", sub: "200, 409, 423" },
+                  { label: "Signed record", icon: "ui:file-check", sub: "Jira, Confluence" },
+                ],
+              })}
+            />
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -984,6 +1159,7 @@ export default function Home() {
         <Desk />
         <Rules />
         <Works />
+        <Agent />
         <Start />
         <Faq />
       </main>
