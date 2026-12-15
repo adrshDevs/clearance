@@ -12,8 +12,11 @@ export async function POST(request: Request) {
     const action = typeof body.action === "string" && (ACTIONS as readonly string[]).includes(body.action) ? (body.action as Action) : null;
     if (!action) return json({ ok: false, error: "Unknown action." }, 400);
     const payload = body.payload && typeof body.payload === "object" ? (body.payload as Record<string, unknown>) : {};
-    return json(await callClearance(session, action, payload));
+    const answer = await callClearance(session, action, payload);
+    console.info(`[clearance] ${action} ${answer.ok === false ? `refused: ${String(answer.error)}` : "ok"}`);
+    return json(answer);
   } catch (error) {
+    console.warn(`[clearance] failed: ${error instanceof Error ? error.message : String(error)}`);
     if (error instanceof NotInstalled) return json({ ok: false, error: error.message, notInstalled: true }, 404);
     return problem(error);
   }
