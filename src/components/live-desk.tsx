@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "cn";
 import { answerQuestion } from "../../forge/src/engine/agent";
@@ -39,6 +39,45 @@ type Version = { id: string; name: string; releaseDate: string | null };
 type Row = { verdict: Verdict; score: number; headline: string } | "loading" | "failed";
 type LiveDeskView = DeskView & { snapshot?: Snapshot };
 
+/* Per-viewer conveniences in this browser only: the last project and version opened, and the last brief read, so a
+   return visit shows something at once while the live read runs. Every read and write may fail (private windows). */
+function remembered(key: string): string {
+  try {
+    return window.localStorage.getItem(key) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function remember(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // a convenience only
+  }
+}
+
+const projectMemory = (cloudId: string) => `clearance.live.project.${cloudId}`;
+const versionMemory = (cloudId: string, projectKey: string) => `clearance.live.version.${cloudId}.${projectKey}`;
+const deskMemory = (cloudId: string, projectKey: string, versionId: string) => `clearance.live.desk.${cloudId}.${projectKey}.${versionId}`;
+
+function cachedDesk(key: string): LiveDeskView | null {
+  try {
+    const text = window.sessionStorage.getItem(key);
+    return text ? (JSON.parse(text) as LiveDeskView) : null;
+  } catch {
+    return null;
+  }
+}
+
+function cacheDesk(key: string, desk: LiveDeskView) {
+  try {
+    window.sessionStorage.setItem(key, JSON.stringify(desk));
+  } catch {
+    // too large or blocked: the next visit reads live, as before
+  }
+}
+
 const SUGGESTIONS = ["Is this release clear to ship?", "What is blocking it?", "Who needs to act?", "What would make it clear?"];
 
 export function LiveDesk({
@@ -54,10 +93,16 @@ export function LiveDesk({
 }) {
   const site = state.sites.find((item) => item.id === state.cloudId);
   const [projects, setProjects] = useState<Project[] | null>(null);
-  const [projectKey, setProjectKey] = useState<string>("");
+  const cloud = state.cloudId ?? "";
+  /* the last project and version opened start loading at once, beside the project and version lists */
+  const [projectKey, setProjectKey] = useState<string>(() => remembered(projectMemory(cloud)));
   const [versions, setVersions] = useState<Version[] | null>(null);
   const [rows, setRows] = useState<Record<string, Row>>({});
-  const [versionId, setVersionId] = useState<string>("");
+  const [versionId, setVersionId] = useState<string>(() => (projectKey ? remembered(versionMemory(cloud, projectKey)) : ""));
+  const versionRef = useRef(versionId);
+  useEffect(() => {
+    versionRef.current = versionId;
+  }, [versionId]);
   const [desk, setDesk] = useState<LiveDeskView | null>(null);
   const [loadingBrief, setLoadingBrief] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,13 +126,12 @@ export function LiveDesk({
       }
       const list = answer.projects ?? [];
       setProjects(list);
-      let remembered = "";
-      try {
-        remembered = window.localStorage.getItem(`clearance.live.project.${state.cloudId}`) ?? "";
-      } catch {
-        remembered = "";
-      }
-      setProjectKey(list.some((project) => project.key === remembered) ? remembered : (list[0]?.key ?? ""));
+      setProjectKey((current) => {
+        if (list.some((project) => project.key === current)) return current;
+        const first = list[0]?.key ?? "";
+        setVersionId(first ? remembered(versionMemory(state.cloudId ?? "", first)) : "");
+        return first;
+      });
     });
     return () => {
       live = false;
@@ -98,15 +142,11 @@ export function LiveDesk({
   useEffect(() => {
     if (!projectKey) return;
     let live = true;
-    try {
-      window.localStorage.setItem(`clearance.live.project.${state.cloudId}`, projectKey);
-    } catch {
-      // a per-viewer convenience only
-    }
+    remember(projectMemory(state.cloudId ?? ""), projectKey);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a new project starts from an empty list
     setVersions(null);
     setRows({});
-    setDesk(null);
+    setDesk((current) => (current?.projectKey === projectKey ? current : null));
     void clearance<Answer & { versions?: Version[] }>("listVersions", { projectKey }).then((answer) => {
       if (!live) return;
       if (!answer.ok) {
@@ -116,9 +156,11 @@ export function LiveDesk({
       }
       const list = answer.versions ?? [];
       setVersions(list);
-      setVersionId(list[0]?.id ?? "");
-      setRows(Object.fromEntries(list.map((version) => [version.id, "loading" as Row])));
-      for (const version of list) {
+      const chosen = list.some((version) => version.id === versionRef.current) ? versionRef.current : (list[0]?.id ?? "");
+      setVersionId(chosen);
+      setRows((current) => ({ ...Object.fromEntries(list.map((version) => [version.id, "loading" as Row])), ...(current[chosen] ? { [chosen]: current[chosen] } : {}) }));
+      /* the chosen version's verdict comes with its brief, so only the others are read here */
+      for (const version of list.filter((item) => item.id !== chosen)) {
         void clearance<Answer & { verdict?: Verdict; score?: number; headline?: string }>("rowVerdict", { projectKey, versionId: version.id }).then((row) => {
           if (!live) return;
           setRows((current) => ({
@@ -141,18 +183,22 @@ export function LiveDesk({
       }
       const next = answer as unknown as LiveDeskView;
       setDesk(next);
+      cacheDesk(deskMemory(state.cloudId ?? "", next.projectKey, next.versionId), next);
       setError(null);
       setRows((current) => ({ ...current, [next.versionId]: { verdict: next.brief.verdict, score: next.brief.score, headline: next.brief.headline } }));
       return true;
     },
-    [],
+    [state.cloudId],
   );
 
-  /* the brief for the chosen version */
+  /* the brief for the chosen version: the last one read in this tab shows at once, then the live one replaces it */
   useEffect(() => {
     if (!projectKey || !versionId) return;
     let live = true;
+    remember(versionMemory(state.cloudId ?? "", projectKey), versionId);
+    const cached = cachedDesk(deskMemory(state.cloudId ?? "", projectKey, versionId));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- show the loading state while the brief is read
+    if (cached) setDesk(cached);
     setLoadingBrief(true);
     setLens("version");
     void clearance("getBrief", { projectKey, versionId }).then((answer) => {
@@ -163,7 +209,7 @@ export function LiveDesk({
     return () => {
       live = false;
     };
-  }, [projectKey, versionId, show]);
+  }, [projectKey, versionId, show, state.cloudId]);
 
   async function act(action: string, payload: Record<string, unknown>): Promise<boolean> {
     if (!desk) return false;
@@ -229,7 +275,11 @@ export function LiveDesk({
             id="live-project"
             value={projectKey}
             disabled={!projects?.length}
-            onChange={(event) => setProjectKey(event.target.value)}
+            onChange={(event) => {
+              const next = event.target.value;
+              setVersionId(remembered(versionMemory(state.cloudId ?? "", next)));
+              setProjectKey(next);
+            }}
             className="h-8 w-full rounded-md bg-[#0a0d14] px-2 text-ink shadow-[inset_0_0_0_1px_var(--color-line-2)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {projects === null ? <option>Loading projects…</option> : null}
