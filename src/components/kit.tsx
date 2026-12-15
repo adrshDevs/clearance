@@ -41,6 +41,7 @@ const WORDS = [
   ["gate", "Gate"],
   ["desk", "Desk"],
   ["rules", "Rules"],
+  ["agent", "Chat"],
   ["start", "Get started"],
   ["faq", "Questions"],
 ] as const;
@@ -168,6 +169,7 @@ export function SiteFooter({ page }: { page: Page }) {
                 [at("desk"), "Desk"],
                 [at("rules"), "Rules"],
                 [at("works"), "Integrations"],
+                [at("agent"), "Release chat"],
               ]}
             />
             <FooterCol
