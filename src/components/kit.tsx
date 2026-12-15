@@ -39,9 +39,9 @@ type Page = "home" | "docs" | "privacy";
 
 const WORDS = [
   ["gate", "Gate"],
+  ["agent", "Chat"],
   ["desk", "Desk"],
   ["rules", "Rules"],
-  ["agent", "Chat"],
   ["start", "Get started"],
   ["faq", "Questions"],
 ] as const;
