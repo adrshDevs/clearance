@@ -51,7 +51,7 @@ function scoreParts(brief: Brief): Part[] {
   const capLabel = brief.counts.nogo > 0 ? "No-go cap" : "Hold cap";
   const parts = [
     ...lost,
-    ...(cap > 0 ? [{ id: "cap", label: capLabel, points: cap, fill: "bg-line-2", note: `at most ${brief.counts.nogo > 0 ? 49 : 79}` }] : []),
+    ...(cap > 0 ? [{ id: "cap", label: capLabel, points: cap, fill: "bg-soft", note: `at most ${brief.counts.nogo > 0 ? 49 : 79}` }] : []),
   ];
 
   /* the floor (a no-go never scores under 8) can leave more points lost than the bar has room for: the lost
@@ -228,7 +228,7 @@ export function ReleaseRecord({ brief, decision }: { brief: Brief; decision?: Re
       actor: signal.waiver.actorName,
       title: signal.title,
       body: signal.waiver.reason,
-      chip: <Chip tone={signal.effect}>{signal.points > 0 ? `+${signal.points}` : "Waived"}</Chip>,
+      chip: <Chip>{signal.points > 0 ? `+${signal.points}` : "Waived"}</Chip>,
     })),
     ...brief.lapsed.map((signal) => ({
       id: `lapsed:${signal.id}`,

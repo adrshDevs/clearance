@@ -95,14 +95,6 @@ const FAQ = [
     "Can someone ship past a no-go?",
     "Only with a waiver, signed by name with a written reason. A waiver from anyone but the owner stays on the brief as a dissent.",
   ],
-  [
-    "Does the agent set the release verdict?",
-    "No. The score comes from fixed rules. The agent, here or in Rovo, explains the brief. It drafts waivers, sign-off requests and filings, and a person confirms each one before Jira changes.",
-  ],
-  [
-    "What does a hold mean?",
-    "Something needs an answer before the tag, such as an open pull request or a missing sign-off. A hold clears when it is done or waived.",
-  ],
 ] as const;
 
 /* what else the desk does, from the README's feature list: each a fact the Forge app ships */

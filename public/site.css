@@ -643,3 +643,7 @@ main > .hero.hero--run {
 .hero__verdicts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .hero__verdicts .panel__status { height: 26px; padding: 0 9px; border-radius: 6px; font: 500 13px/1 var(--font-text); }
 .hero__for { margin-left: 6px; color: var(--muted); font-size: 15px; }
+
+/* the closing call to action: a button of the page's own size under the heading, not a full-width bar */
+.closing__cta { align-items: start; }
+.closing__btn { justify-self: start; align-self: start; width: auto; }

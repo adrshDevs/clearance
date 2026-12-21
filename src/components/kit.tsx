@@ -151,7 +151,7 @@ export function SiteFooter({ page }: { page: Page }) {
               Sign in with your Atlassian account. Not on your site yet? <a href={INSTALL_HREF}>{INSTALL_LABEL}</a>.
             </p>
           </div>
-          <a className="btn btn--primary btn--xl btn--wide" href={SIGN_IN_HREF}>
+          <a className="btn btn--primary closing__btn" href={SIGN_IN_HREF}>
             {PRIMARY}
             <Arrow />
           </a>
