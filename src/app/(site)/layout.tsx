@@ -6,10 +6,10 @@ const display = Google_Sans({ subsets: ["latin"], variable: "--font-google-sans"
 const mono = Google_Sans_Code({ subsets: ["latin"], variable: "--font-google-sans-code" });
 
 const PALETTE = `:root {
-  --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
-  --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
-  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #0a0d14; --p-inv-muted: #54575f;
-  --p-inv-accent: #0a0d14; --p-inv-accent-ink: #e9edf3; --p-inv-action: #0a0d14; --p-inv-action-ink: #e9edf3;
+  --p-bg: #000000; --p-surface: #0f0f10; --p-ink: #e9edf3; --p-muted: #8e8e93;
+  --p-accent: #5ab9fc; --p-accent-ink: #000000; --p-action: #5ab9fc; --p-action-ink: #000000;
+  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #000000; --p-inv-muted: #54575f;
+  --p-inv-accent: #000000; --p-inv-accent-ink: #e9edf3; --p-inv-action: #000000; --p-inv-action-ink: #e9edf3;
   --font-display: var(--font-google-sans), system-ui, sans-serif; --font-text: var(--font-google-sans), system-ui, sans-serif;
   --font-mono: var(--font-google-sans-code), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --display-weight: 400; --display-tracking: -0.035em; --display-tracking-xl: -0.042em; --ly-scale: 0.98;
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
   other: { "site-kind": "software", "page-type": "software" },
 };
 
-export const viewport: Viewport = { themeColor: "#0a0d14" };
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (

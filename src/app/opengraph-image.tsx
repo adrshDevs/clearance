@@ -15,7 +15,7 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 80px",
-          background: "#0a0d14",
+          background: "#000000",
           color: "#e9edf3",
         }}
       >
@@ -44,11 +44,11 @@ export default function OpengraphImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 80, lineHeight: 1.04, letterSpacing: -3, maxWidth: 760 }}>The release desk for Jira teams</div>
-          <div style={{ marginTop: 28, fontSize: 30, lineHeight: 1.35, color: "#8891a1", maxWidth: 940 }}>
+          <div style={{ marginTop: 28, fontSize: 30, lineHeight: 1.35, color: "#8e8e93", maxWidth: 940 }}>
             Stamps every fix version Clear, Hold or No-go, and fails the deploy step until it is clear.
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 24, color: "#8891a1" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 24, color: "#8e8e93" }}>
           <div style={{ width: 10, height: 10, borderRadius: 5, background: "#5ab9fc" }} />
           Built on Atlassian Forge
         </div>

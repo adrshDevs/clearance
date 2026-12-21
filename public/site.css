@@ -492,7 +492,7 @@
   display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 6px;
   color: var(--u-text-2); box-shadow: inset 0 0 0 1px var(--u-line-2); font-weight: 500;
 }
-.proposal__btn--go { background: var(--accent); color: var(--accent-ink, #0a0d14); box-shadow: none; }
+.proposal__btn--go { background: var(--accent); color: var(--accent-ink, #000000); box-shadow: none; }
 
 /* ================================================================ rules: one waiver, start to finish
    Four steps on the same hairlines as the figures above them: who, what happened, and the verdict it moved. */
@@ -525,8 +525,8 @@
    page's ground with a hairline between them, and a card is one surface, its picture under a hairline instead
    of a second, lighter box. The verdict colours stay the only colour on the page besides the accent. */
 html[data-ground="ink"] {
-  --ground-bg: #0d1118; --ground-surface: #131823; --ground-ink: #e9edf3; --ground-muted: #a3abb8; --ground-accent: #5ab9fc;
-  --cr-panel: #0c1016;
+  --ground-bg: #0b0b0c; --ground-surface: #131823; --ground-ink: #e9edf3; --ground-muted: #a3abb8; --ground-accent: #5ab9fc;
+  --cr-panel: #0a0a0a;
   --cr-dots: radial-gradient(circle at 1px 1px, color-mix(in oklab, #e9edf3 10%, transparent) 1px, transparent 1.4px) 0 0 / 22px 22px;
   --cr-light: radial-gradient(90% 70% at 50% 0%, color-mix(in oklab, #e9edf3 5%, transparent), transparent 70%);
 }

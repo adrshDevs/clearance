@@ -89,7 +89,7 @@ export function AccountControl({
           <select
             value={state.cloudId ?? ""}
             onChange={(event) => onChooseSite(event.target.value)}
-            className="h-6 max-w-44 rounded-md bg-[#0a0d14] px-2 text-text-2 shadow-[inset_0_0_0_1px_var(--color-line-2)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-6 max-w-44 rounded-md bg-[#000000] px-2 text-text-2 shadow-[inset_0_0_0_1px_var(--color-line-2)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {state.cloudId ? null : <option value="">Choose a site</option>}
             {state.sites.map((site) => (

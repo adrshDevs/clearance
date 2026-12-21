@@ -58,7 +58,7 @@ export function AgentPanel({
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-1 flex-col bg-[#0a0d14]">
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col bg-[#000000]">
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-fill pr-3 pl-4 select-none">
         <AgentDisc />
         <p className="font-medium text-ink">Clearance</p>
@@ -175,7 +175,7 @@ export function AgentPanel({
             type="submit"
             disabled={!draft.trim()}
             aria-label="Ask"
-            className="grid size-7 shrink-0 place-items-center rounded-full bg-harbor text-[#0a0d14] transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40"
+            className="grid size-7 shrink-0 place-items-center rounded-full bg-harbor text-[#000000] transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40"
           >
             <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7]">
               <path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" />

@@ -215,7 +215,7 @@ function PathToClear({ snapshot, brief }: { snapshot: Snapshot; brief: Brief }) 
                 <span
                   aria-hidden="true"
                   className={`mt-px grid size-[18px] shrink-0 place-items-center rounded-full transition-colors peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 ${
-                    checked ? "bg-harbor text-[#0a0d14]" : "shadow-[inset_0_0_0_1.5px_var(--color-line-2)]"
+                    checked ? "bg-harbor text-[#000000]" : "shadow-[inset_0_0_0_1.5px_var(--color-line-2)]"
                   }`}
                 >
                   {checked ? (

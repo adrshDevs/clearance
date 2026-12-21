@@ -375,7 +375,7 @@ export function LiveDesk({
               setVersionId(remembered(versionMemory(state.cloudId ?? "", next)));
               setProjectKey(next);
             }}
-            className="h-8 w-full rounded-md bg-[#0a0d14] px-2 text-ink shadow-[inset_0_0_0_1px_var(--color-line-2)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-8 w-full rounded-md bg-[#000000] px-2 text-ink shadow-[inset_0_0_0_1px_var(--color-line-2)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {projects === null ? <option>Loading projects…</option> : null}
             {projects?.length === 0 ? <option>No projects you can see</option> : null}
@@ -592,7 +592,7 @@ function LiveWaiveForm({
             : `Signed as ${me}, on the same record Jira shows. It does not close the work.`}
         </DialogDescription>
       </DialogHeader>
-      <div className="relative overflow-hidden rounded-md border border-line bg-[#0a0d14] py-3 pr-3 pl-4">
+      <div className="relative overflow-hidden rounded-md border border-line bg-[#000000] py-3 pr-3 pl-4">
         <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[3px] ${toneFill[signal.effect]}`} />
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 leading-5 font-medium text-ink">
@@ -687,7 +687,7 @@ function LiveFileForm({
           different verdict.
         </DialogDescription>
       </DialogHeader>
-      <div className="flex items-center justify-between gap-3 rounded-md border border-line bg-[#0a0d14] px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-md border border-line bg-[#000000] px-4 py-3">
         <Chip tone={verdict}>{verdictLabel(verdict)}</Chip>
         <span className="text-[15px] font-medium text-ink tabular-nums">
           {score}

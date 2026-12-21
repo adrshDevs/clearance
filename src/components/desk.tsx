@@ -239,7 +239,7 @@ export function Desk() {
           <span className="flex-1" />
           <Chip className="hidden sm:inline-flex">Sample data</Chip>
           <nav aria-label="Sample company" className="order-last w-full lg:order-none lg:w-auto">
-            <div className="flex h-7 items-center rounded-[8px] bg-[#0a0d14] p-0.5 shadow-[inset_0_0_0_1px_var(--color-line-2)]">
+            <div className="flex h-7 items-center rounded-[8px] bg-[#000000] p-0.5 shadow-[inset_0_0_0_1px_var(--color-line-2)]">
               {sampleCompanies.map((item) => {
                 const selected = item.id === company.id;
                 return (
@@ -422,7 +422,7 @@ export function Desk() {
         />
       </aside>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-[#0a0d14]/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-[#000000]/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm lg:hidden">
         <button type="button" className="k-btn k-btn--accent k-btn--md w-full" onClick={() => setAskOpen(true)}>
           Ask Clearance
         </button>
@@ -432,7 +432,7 @@ export function Desk() {
         <SheetContent
           showCloseButton={false}
           side="bottom"
-          className="desk max-w-none gap-0 overflow-hidden rounded-none bg-[#0a0d14] data-[side=bottom]:h-[85dvh] sm:max-w-none lg:w-[25rem] lg:border-l lg:border-line lg:data-[side=bottom]:inset-x-auto lg:data-[side=bottom]:inset-y-0 lg:data-[side=bottom]:right-0 lg:data-[side=bottom]:h-full lg:data-[side=bottom]:border-t-0"
+          className="desk max-w-none gap-0 overflow-hidden rounded-none bg-[#000000] data-[side=bottom]:h-[85dvh] sm:max-w-none lg:w-[25rem] lg:border-l lg:border-line lg:data-[side=bottom]:inset-x-auto lg:data-[side=bottom]:inset-y-0 lg:data-[side=bottom]:right-0 lg:data-[side=bottom]:h-full lg:data-[side=bottom]:border-t-0"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Ask Clearance</SheetTitle>
@@ -535,7 +535,7 @@ function WaiveForm({
             : "A waiver records that you are shipping anyway. It does not close the work."}
         </DialogDescription>
       </DialogHeader>
-      <div className="relative overflow-hidden rounded-md border border-line bg-[#0a0d14] py-3 pr-3 pl-4">
+      <div className="relative overflow-hidden rounded-md border border-line bg-[#000000] py-3 pr-3 pl-4">
         <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[3px] ${toneFill[signal.effect]}`} />
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 leading-5 font-medium text-ink">
@@ -654,7 +654,7 @@ function FileForm({
           You are filing {verdictLabel(verdict)} at {score}/100. Clearance will not record a different verdict.
         </DialogDescription>
       </DialogHeader>
-      <div className="flex items-center justify-between gap-3 rounded-md border border-line bg-[#0a0d14] px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-md border border-line bg-[#000000] px-4 py-3">
         <Chip tone={verdict}>{verdictLabel(verdict)}</Chip>
         <span className="text-[15px] font-medium text-ink tabular-nums">
           {score}

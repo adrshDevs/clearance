@@ -100,7 +100,7 @@ export function AgentDisc({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={cn("inline-grid size-5 shrink-0 place-items-center rounded-full bg-ink text-[#0a0d14] shadow-[0_1px_2px_rgb(0_0_0/0.4)]", className)}
+      className={cn("inline-grid size-5 shrink-0 place-items-center rounded-full bg-ink text-[#000000] shadow-[0_1px_2px_rgb(0_0_0/0.4)]", className)}
     >
       <span className="text-[11px] leading-none">✦</span>
     </span>

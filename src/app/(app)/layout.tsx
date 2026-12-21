@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Clearance" },
 };
 
-export const viewport: Viewport = { themeColor: "#0a0d14" };
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
