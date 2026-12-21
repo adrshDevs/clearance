@@ -32,10 +32,6 @@
   ],
   "exclude": [
     "node_modules",
-    "forge/src/index.ts",
-    "forge/src/live.ts",
-    "forge/src/graph.ts",
-    "forge/src/store.ts",
-    "forge/src/frontend"
+    "forge"
   ]
 }
