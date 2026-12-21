@@ -133,7 +133,7 @@ async function drawDiagrams() {
 async function screenshots(browser) {
   const shots = join(here, "img");
   mkdirSync(shots, { recursive: true });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
   const site = process.env.SITE_URL ?? "http://localhost:4317";
   for (const [name, path] of [
     ["landing", "/"],
